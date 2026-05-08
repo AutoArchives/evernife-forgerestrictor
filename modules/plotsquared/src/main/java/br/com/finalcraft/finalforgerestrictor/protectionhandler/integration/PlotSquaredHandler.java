@@ -103,9 +103,17 @@ public class PlotSquaredHandler extends ProtectionHandler {
 	@Override
 	public boolean canUseAoE(Player player, Location location, int range) {
 
-		this.getLog().debugModule(this.getDebugModule(), () -> {
-			return String.format("Checking AoE for player %s at location [%s, %d, %d, %d] with range %d", player.getName(), location.getWorld().getName(), location.getBlockX(), location.getBlockY(), location.getBlockZ(), range);
-		});
+        this.getLog().debugModule(this.getDebugModule(), () -> {
+            return String.format(
+                    "[%s] Checking AoE at location [%s, %d, %d, %d] with range %d",
+                    player.getName(),
+                    location.getWorld().getName(),
+                    location.getBlockX(),
+                    location.getBlockY(),
+                    location.getBlockZ(),
+                    range
+            );
+        });
 
 		CuboidSelection cuboidSelection = CuboidSelection.of(BlockPos.from(location)).expand(range);
 
@@ -127,7 +135,7 @@ public class PlotSquaredHandler extends ProtectionHandler {
 		//Not inside a plot, not on plot-world probably?
 		if (plotAreas.size() == 0){
 			this.getLog().debugModule(this.getDebugModule(), () -> {
-				return String.format("No PlotAreas (probably not a PlotWorld) found for AoE check of player %s, allowing action", player.getName());
+				return String.format("[%s] No PlotAreas (probably not a PlotWorld) found for AoE check, allowing action", player.getName());
 			});
 			return true;
 		}
@@ -135,7 +143,7 @@ public class PlotSquaredHandler extends ProtectionHandler {
 		//More than one plot present on the range, deny the action
 		if (plotAreas.size() != 1){
 			this.getLog().debugModule(this.getDebugModule(), () -> {
-				return String.format("Multiple PlotAreas (%d) found for AoE check of player %s, denying action", plotAreas.size(), player.getName());
+				return String.format("[%s] Multiple PlotAreas (%d) found for AoE check, denying action", player.getName(), plotAreas.size());
 			});
 			return false;
 		}
@@ -146,7 +154,7 @@ public class PlotSquaredHandler extends ProtectionHandler {
 
         if (plot == null){
             this.getLog().debugModule(this.getDebugModule(), () -> {
-                return String.format("No Plot found for AoE check of player %s, denying action", plotAreas.size(), player.getName());
+                return String.format("[%s] No Plot found for AoE check at location", player.getName());
             });
             return false;
         }
@@ -185,8 +193,7 @@ public class PlotSquaredHandler extends ProtectionHandler {
         }
 
         this.getLog().debugModule(this.getDebugModule(), () -> {
-			return String.format("[%s] [%s] AoE CornerCheck [%s: %s, %s: %s, %s: %s, %s: %s] == %s",
-                    plotArea.getId(),
+			return String.format("[%s] AoE CornerCheck [%s: %s, %s: %s, %s: %s, %s: %s] == %s",
 					player.getName(),
                     corner1, containsCorner1,
                     corner2, containsCorner2,
