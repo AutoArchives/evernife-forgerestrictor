@@ -44,4 +44,4 @@ To add items to the list use, while holding the item, for example:
 
 ## Permissions
 
-[Check all PermissionNodes](src/main/java/br/com/finalcraft/finalforgerestrictor/PermissionNodes.java)
+[Check all PermissionNodes](common/src/main/java/br/com/finalcraft/finalforgerestrictor/common/PermissionNodes.java)
