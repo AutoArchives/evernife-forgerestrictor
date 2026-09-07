@@ -21,7 +21,6 @@ import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
-import org.checkerframework.checker.nullness.qual.NonNull;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -119,7 +118,7 @@ public class PlotSquaredHandler extends ProtectionHandler {
 				plotMaxLoc.getBlockVector3()
 		);
 
-		Set<@NonNull PlotArea> plotAreas = Arrays.stream(PlotSquared.get().getPlotAreaManager().getPlotAreas(location.getWorld().getName(), regionWrapper))
+		Set<PlotArea> plotAreas = Arrays.stream(PlotSquared.get().getPlotAreaManager().getPlotAreas(location.getWorld().getName(), regionWrapper))
 				.collect(Collectors.toSet());
 
 		//Not inside a plot, not on plot-world probably?
