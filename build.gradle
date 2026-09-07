@@ -1,63 +1,67 @@
-plugins {
-
-}
-
-import org.gradle.api.tasks.testing.logging.TestExceptionFormat
-import org.gradle.api.tasks.testing.logging.TestLogEvent
-
 subprojects {
     apply plugin: 'java'
-    apply plugin: 'idea'
-    apply plugin: 'java-library'
 
     group = 'br.com.finalcraft'
-    version = '2.1.0'
+    version = '3.0.0'
 
-    sourceCompatibility = 11
-    targetCompatibility = 11
-
-    //This might keep function(parameter variable's Names) on the compiled jar
-    compileJava.options.compilerArgs.add '-parameters'
-    compileTestJava.options.compilerArgs.add '-parameters'
-
-    tasks.withType(JavaCompile).configureEach {
-        options.encoding = 'UTF-8'
-    }
-
-    tasks.withType(Test).configureEach {
-        testLogging {
-            events = [TestLogEvent.PASSED, TestLogEvent.FAILED, TestLogEvent.SKIPPED]
-            exceptionFormat = TestExceptionFormat.FULL
-            showExceptions = true
-            showCauses = true
-            showStackTraces = true
-        }
+    // One toolchain for the whole build: launch Gradle with JDK 25. This toolchain compiles/runs
+    // everything EXCEPT the dual-target compileJava override below, where :common and :minecraft
+    // emit Java 8 bytecode.
+    java {
+        toolchain.languageVersion = JavaLanguageVersion.of(25)
     }
 
     repositories {
+        mavenLocal() // EverNifeCore artifacts published here via :<module>:publishToMavenLocal
         mavenCentral()
-        maven { url = "https://jitpack.io" }
-        maven { url 'https://maven.petrus.dev/public' }
+        maven { url = 'https://maven.petrus.dev/public' }
+        maven { url = 'https://hub.spigotmc.org/nexus/content/repositories/snapshots' }
     }
 
     dependencies {
-        compileOnly "br.com.finalcraft:EverNifeCore:2.0.4"
-
-        compileOnly "jakarta.annotation:jakarta.annotation-api:2.1.1"
-
-        //Lombok
-        compileOnly 'org.projectlombok:lombok:1.18.42'
-        annotationProcessor 'org.projectlombok:lombok:1.18.42'
-        testCompileOnly 'org.projectlombok:lombok:1.18.42'
-        testAnnotationProcessor 'org.projectlombok:lombok:1.18.42'
+        // Provided (canonical, not relocated) by EverNifeCore at runtime. Declared here only to
+        // silence "unknown enum constant Visibility.*" warnings from PDSection's @JsonAutoDetect.
+        compileOnly 'com.fasterxml.jackson.core:jackson-annotations:2.15.4'
     }
 
-    configurations.all {
-        attributes {
-            attribute(
-                    TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE,
-                    25
-            )
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        // EverNifeCore reads command parameter names through reflection.
+        options.compilerArgs.add('-parameters')
+    }
+
+    // Lets the Java-8-bytecode modules still RESOLVE a dependency published for a newer JVM. Without
+    // this, Gradle refuses such an artifact before javac ever sees it ("only compatible with JVM
+    // runtime version 25 or newer") and suggests downgrading it, which is a dead end when no older
+    // release exists.
+    // Gradle 9 forbids attributes on declarable-only buckets, so only the resolvable/consumable ones
+    // are tagged. Same override EverNifeCore's own build carries, for the same reason.
+    configurations.configureEach {
+        if (canBeResolved || canBeConsumed) {
+            attributes {
+                attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, 25)
+            }
         }
+    }
+}
+
+// ======================================================================
+//  Dual-target: modern Java source syntax -> Java 8 bytecode (:common, :minecraft)
+//
+//  These modules are written in modern Java syntax but must run on a Java 8 JVM (broad
+//  Minecraft-server compatibility). The FinalCraft Jabel fork (an annotation processor) lifts
+//  javac's source-level check so the Java 25 compiler can emit Java 8 bytecode, while
+//  `options.release = 8` keeps the *API* floor honest - no Java 9+ library APIs, which would
+//  compile fine yet crash on an old server.
+// ======================================================================
+configure([project(':common'), project(':minecraft')]) {
+    dependencies {
+        annotationProcessor libs.jabel
+        compileOnly libs.jabel
+    }
+
+    compileJava {
+        sourceCompatibility = 25 // modern *syntax* (IDE hint; Jabel lifts javac's source check)
+        options.release = 8      // Java 8 *bytecode* and *API* floor
     }
 }

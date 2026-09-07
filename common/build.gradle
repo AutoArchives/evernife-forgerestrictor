@@ -1,0 +1,15 @@
+// Platform-agnostic module: permission nodes and the pure-Java domain enums. It must NEVER import
+// Bukkit types - only the EverNifeCore platform-agnostic API.
+//
+// This plugin's domain is Bukkit through and through (ItemStack, Block, Location, protection
+// plugins), so almost everything lives in :minecraft. This module is what keeps the wiring order
+// and the shadow jar in one shape, and it is where anything that becomes portable goes.
+//
+// Toolchain / dual-target (modern syntax -> Java 8 bytecode) is configured centrally in the
+// root build.gradle.
+
+dependencies {
+    // The shared EverNifeCore API, compiled against the RELOCATED view. Provided at runtime by the
+    // EverNifeCore plugin/core.
+    compileOnly 'br.com.finalcraft:evernifecore-common-relocated:3.0.1'
+}

@@ -1,0 +1,7 @@
+name: FinalForgeRestrictor
+main: br.com.finalcraft.finalforgerestrictor.minecraft.FinalForgeRestrictorBukkitPlugin
+version: ${version}
+author: [EverNife]
+depend: [EverNifeCore]
+softdepend: [GriefPreventionPlus, GriefPrevention, WorldGuard, PlotSquared, IridiumSkyblock, SuperiorSkyblock2, Factions]
+api-version: 1.13

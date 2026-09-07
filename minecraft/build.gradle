@@ -1,0 +1,52 @@
+plugins {
+    alias(libs.plugins.shadow)
+}
+
+// Toolchain / dual-target (modern syntax -> Java 8 bytecode) is configured in the root build.
+
+repositories {
+    // Jars versioned IN the repository (libs/). The seven protection plugins below have no Maven
+    // coordinate we can resolve, so an absolute path to a machine-local folder would silently die
+    // on any other checkout.
+    flatDir { dirs '../libs' }
+}
+
+dependencies {
+    implementation project(':common')
+
+    // Provided at runtime by the server (the EverNifeCore plugin). The minecraft artifact is a
+    // shaded fat jar that already carries the common API, so no separate evernifecore-common here.
+    compileOnly 'br.com.finalcraft:evernifecore-minecraft:3.0.1'
+    compileOnly 'org.spigotmc:spigot-api:1.19.2-R0.1-SNAPSHOT'
+
+    // One line per protection plugin, with the symbol that forces the jar to exist.
+    compileOnly name: 'GriefPrevention-16.17.1'          // GriefPrevention/Claim/PlayerData/BoundingBox
+    compileOnly name: 'GriefPreventionPlus-13.4'         // net.kaikk.mc.gpp.GriefPreventionPlus/Claim
+    compileOnly name: 'worldguard-bukkit-7.0.5-dist'     // LocalPlayer/StateFlag
+    compileOnly name: 'worldedit-bukkit-7.2.5-dist'      // BukkitWorld/CuboidRegion, used by PlotSquaredHandler
+    compileOnly name: 'IridiumSkyblock-4.0.9.1'          // IridiumSkyblockAPI/Island/PermissionType
+    compileOnly name: 'SuperiorSkyblock2-2024.1'         // SuperiorSkyblockAPI/IslandPrivileges
+    compileOnly name: 'FactionsUUID'                     // Board/FLocation/Faction/PermissibleActions
+    compileOnly name: 'plotsquared-bukkit-7.5.12-smaller' // PlotSquared/Plot/PlotArea
+}
+
+shadowJar {
+    archiveBaseName.set('FinalForgeRestrictor')
+    archiveClassifier.set('')
+    // Bundle only our own ':common' module. EverNifeCore stays external (compileOnly).
+}
+
+// Only the shaded jar is deployable; drop the thin jar (it lacks :common) to avoid confusion.
+tasks.named('jar') {
+    enabled = false
+}
+
+tasks.named('build') {
+    dependsOn tasks.named('shadowJar')
+}
+
+processResources {
+    filesMatching('plugin.yml') {
+        expand version: project.version
+    }
+}

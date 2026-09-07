@@ -1,6 +1,11 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
 rootProject.name = 'FinalForgeRestrictor'
 
-
-include 'finalforgerestrictor'
-include 'modules:common'
-include 'modules:plotsquared'
+include 'common'
+include 'minecraft'
