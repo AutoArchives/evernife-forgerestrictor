@@ -53,7 +53,7 @@ public class CMDForgeRestrict {
                         @Arg.Flag(value = "--exact", locales = {
                                 @FCLocale(lang = LocaleType.PT_BR, text = "Casa também a durabilidade do item, não só o material"),
                                 @FCLocale(lang = LocaleType.EN_US, text = "Match the item durability too, not only the material"),
-                        }) boolean exact) {
+                        }) Boolean exact) {
         if (range == null){
             range = restrictionType.getDefaultRange();
         }
@@ -79,7 +79,7 @@ public class CMDForgeRestrict {
         restrictedItem = new RestrictedItem(
                 heldItem,
                 heldItem.getType(),
-                heldItem.getDurability() == 0 && !exact ? null : heldItem.getDurability(),
+                heldItem.getDurability() == 0 && !Boolean.TRUE.equals(exact) ? null : heldItem.getDurability(),
                 range,
                 restrictionType
         );
