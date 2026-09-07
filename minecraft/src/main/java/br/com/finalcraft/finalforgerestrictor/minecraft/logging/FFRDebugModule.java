@@ -1,9 +1,8 @@
-package br.com.finalcraft.finalforgerestrictor.logging;
+package br.com.finalcraft.finalforgerestrictor.minecraft.logging;
 
-import br.com.finalcraft.evernifecore.logger.ECLogger;
+import br.com.finalcraft.evernifecore.ecplugin.ECPluginData;
 import br.com.finalcraft.evernifecore.logger.debug.IDebugModule;
-import br.com.finalcraft.finalforgerestrictor.FinalForgeRestrictor;
-import org.bukkit.plugin.Plugin;
+import br.com.finalcraft.finalforgerestrictor.minecraft.FinalForgeRestrictorBukkitPlugin;
 
 public enum FFRDebugModule implements IDebugModule {
     ITEM_REGISTRATION("Log each item Registration!", true),
@@ -22,24 +21,14 @@ public enum FFRDebugModule implements IDebugModule {
     private final boolean enabledByDefault;
     private boolean enabled = true;
 
-    FFRDebugModule(String comment) {
-        this.comment = comment;
-        this.enabledByDefault = false;
-    }
-
     FFRDebugModule(String comment, boolean enabledByDefault) {
         this.comment = comment;
         this.enabledByDefault = enabledByDefault;
     }
 
     @Override
-    public String getName() {
-        return this.name();
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return enabled;
+    public String getComment() {
+        return comment;
     }
 
     @Override
@@ -48,13 +37,8 @@ public enum FFRDebugModule implements IDebugModule {
     }
 
     @Override
-    public Plugin getPlugin() {
-        return FinalForgeRestrictor.instance;
-    }
-
-    @Override
-    public ECLogger getLog() {
-        return FinalForgeRestrictor.getLog();
+    public boolean isEnabled() {
+        return enabled;
     }
 
     @Override
@@ -63,7 +47,8 @@ public enum FFRDebugModule implements IDebugModule {
     }
 
     @Override
-    public String getComment() {
-        return comment;
+    public ECPluginData getPluginData() {
+        FinalForgeRestrictorBukkitPlugin plugin = FinalForgeRestrictorBukkitPlugin.get();
+        return plugin == null ? null : plugin.getPluginData();
     }
 }

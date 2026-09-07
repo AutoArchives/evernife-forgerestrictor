@@ -1,10 +1,8 @@
-package br.com.finalcraft.finalforgerestrictor.confiscation;
+package br.com.finalcraft.finalforgerestrictor.minecraft.confiscation;
 
-import br.com.finalcraft.evernifecore.util.FCBukkitUtil;
-import br.com.finalcraft.finalforgerestrictor.FinalForgeRestrictor;
-import br.com.finalcraft.finalforgerestrictor.config.data.ConfiscatedInventory;
-import br.com.finalcraft.finalforgerestrictor.config.settings.FFResSettings;
-import org.bukkit.Bukkit;
+import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
+import br.com.finalcraft.evernifecore.scheduler.FCScheduler;
+import br.com.finalcraft.finalforgerestrictor.minecraft.config.settings.FFResSettings;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -39,7 +37,8 @@ public class ConfiscationManager {
 
         confiscated.put(player.getUniqueId(), new ConfiscatedInventory(player));
 
-        Bukkit.getScheduler().runTaskLater(FinalForgeRestrictor.instance, () -> {
+        //sync and in ticks: it puts a PlayerInventory back
+        FCScheduler.getMinecraftScheduler().scheduleSyncInTicks(() -> {
             restoreInventoryIfNeeded(player);
         }, ticks);
     }

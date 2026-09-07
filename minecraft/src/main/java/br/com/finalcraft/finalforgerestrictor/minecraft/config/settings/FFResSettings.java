@@ -1,11 +1,11 @@
-package br.com.finalcraft.finalforgerestrictor.config.settings;
+package br.com.finalcraft.finalforgerestrictor.minecraft.config.settings;
 
-import br.com.finalcraft.evernifecore.config.yaml.section.ConfigSection;
-import br.com.finalcraft.finalforgerestrictor.FinalForgeRestrictor;
-import br.com.finalcraft.finalforgerestrictor.config.ConfigManager;
-import br.com.finalcraft.finalforgerestrictor.config.restricteditem.RestrictedItem;
-import br.com.finalcraft.finalforgerestrictor.config.restricteditem.RestrictionType;
-import br.com.finalcraft.finalforgerestrictor.logging.FFRDebugModule;
+import br.com.finalcraft.everyconfig.config.section.ConfigSection;
+import br.com.finalcraft.finalforgerestrictor.common.restricteditem.RestrictionType;
+import br.com.finalcraft.finalforgerestrictor.minecraft.FinalForgeRestrictorBukkitPlugin;
+import br.com.finalcraft.finalforgerestrictor.minecraft.config.ConfigManager;
+import br.com.finalcraft.finalforgerestrictor.minecraft.config.restricteditem.RestrictedItem;
+import br.com.finalcraft.finalforgerestrictor.minecraft.logging.FFRDebugModule;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import org.bukkit.Material;
@@ -32,19 +32,19 @@ public class FFResSettings {
 	public static void initialize() {
 		RESTRICTED_ITEMS.clear();
 
-		confiscateTicks = ConfigManager.getMainConfig().getOrSetDefaultValue(
+		confiscateTicks = ConfigManager.getMainConfig().getOrSetValueIfAbsent(
 				"Settings.confiscateTicks",
 				3,
 				"How much time will the player's inventory be confiscated!"
 		);
 
-		ignoreFakePlayers = ConfigManager.getMainConfig().getOrSetDefaultValue(
+		ignoreFakePlayers = ConfigManager.getMainConfig().getOrSetValueIfAbsent(
 				"Settings.ignoreFakePlayers",
 				true,
 				"Should FakePlayers be ignored on the cancel-event system?"
 		);
 
-		ignoreVanillaToVanillaInteractions = ConfigManager.getMainConfig().getOrSetDefaultValue(
+		ignoreVanillaToVanillaInteractions = ConfigManager.getMainConfig().getOrSetValueIfAbsent(
 				"Settings.ignoreVanillaToVanillaInteractions",
 				true,
 				"Should Vanilla to Vanilla interactions be ignored on the cancel-event system?" +
@@ -56,7 +56,7 @@ public class FFResSettings {
 		);
 
 		ENABLED_WORLDS = new HashSet<>(
-				ConfigManager.getMainConfig().getOrSetDefaultValue(
+				ConfigManager.getMainConfig().getOrSetValueIfAbsent(
 						"Settings.worlds",
 						Arrays.asList("*"),
 						"Worlds this plugin will protected! The '*' means all Worlds!"
@@ -84,25 +84,21 @@ public class FFResSettings {
 						"\nItems like Hammers, twilight Horns, etc!"
 		);
 
-//		loadRestrictedItems(
-//				RestrictionType.BLOCK_INTERACT,
-//				"Blocks that the player should not be able to interact!" +
-//						"\nNot even with their bare hands! Like some machines or applied systems!" +
-//						"\nThis will also prevent the player from interacting with the block's inventory!"
-//		);
-
 		for (RestrictionType type : RestrictionType.values()) {
 			long count = RESTRICTED_ITEMS.values().stream().filter(restrictedItem -> restrictedItem.getType() == type).count();
-			FinalForgeRestrictor.getLog().info(String.format("[%s] Loaded %s restricted item(s)!", type.getKey(), count));
+			FinalForgeRestrictorBukkitPlugin.get().getLog().info("[{}] Loaded {} restricted item(s)!", type.getKey(), count);
 		}
 
-		ConfigManager.getMainConfig().saveIfNewDefaults();
+		if (ConfigManager.getMainConfig().hasNewSeededDefaults()){
+			ConfigManager.getMainConfig().save();
+			ConfigManager.getMainConfig().clearNewSeededDefaults();
+		}
 	}
 
 	private static void loadRestrictedItems(RestrictionType type, String comment){
 		int line = 0;
 		ConfigSection section = ConfigManager.getMainConfig().getConfigSection("RestrictedItems." + type.getKey());
-		for (String serializedItemWithRange : section.getOrSetDefaultValue("", new ArrayList<String>(), comment)) {
+		for (String serializedItemWithRange : section.getOrSetValueIfAbsent("", new ArrayList<String>(), comment)) {
 			line++;
 			try {
 				RestrictedItem newRestrictedItem = RestrictedItem.deserialize(serializedItemWithRange, type);
@@ -110,16 +106,16 @@ public class FFResSettings {
 				//Check if this was already not registered on the other list
 				RestrictedItem existing = getRestrictedItem(newRestrictedItem.getItemStack());
 				if (existing != null){
-					FinalForgeRestrictor.getLog().warning("There Item [" + serializedItemWithRange + "] is already restricted under the list: " + existing.getType());
-					FinalForgeRestrictor.getLog().warning("Ignoring the new one from the list <" + type + "> at line: " + line);
+					FinalForgeRestrictorBukkitPlugin.get().getLog().warning("There Item [" + serializedItemWithRange + "] is already restricted under the list: " + existing.getType());
+					FinalForgeRestrictorBukkitPlugin.get().getLog().warning("Ignoring the new one from the list <" + type + "> at line: " + line);
 					continue;
 				}
 
-				FinalForgeRestrictor.getLog().debugModule(FFRDebugModule.ITEM_REGISTRATION, "(%s) Adding restricted item: [%s]", type.getKey(), newRestrictedItem.serialize());
+				FFRDebugModule.ITEM_REGISTRATION.debug("({}) Adding restricted item: [{}]", type.getKey(), newRestrictedItem.serialize());
 				RESTRICTED_ITEMS.put(newRestrictedItem.getMaterial(), newRestrictedItem);
 			}catch (Exception e){
-				FinalForgeRestrictor.getLog().warning("Failed to load RestrictedItem from: " + section);
-				FinalForgeRestrictor.getLog().warning("Line [" + line + "]  -->   " + serializedItemWithRange);
+				FinalForgeRestrictorBukkitPlugin.get().getLog().warning("Failed to load RestrictedItem from: " + section);
+				FinalForgeRestrictorBukkitPlugin.get().getLog().warning("Line [" + line + "]  -->   " + serializedItemWithRange);
 				e.printStackTrace();
 			}
 		}
@@ -156,8 +152,13 @@ public class FFResSettings {
 	public static void addRestrictedItem(RestrictedItem restrictedItem){
 		RESTRICTED_ITEMS.put(restrictedItem.getMaterial(), restrictedItem);
 
+		//only this type's own list: writing every list into the one that just grew is what used to
+		//file items under the wrong restriction, and the boot after that dropped them as duplicates
 		ConfigManager.getMainConfig().setValue("RestrictedItems." + restrictedItem.getType().getKey(),
-				RESTRICTED_ITEMS.values().stream().map(RestrictedItem::serialize).collect(Collectors.toList())
+				RESTRICTED_ITEMS.values().stream()
+						.filter(item -> item.getType() == restrictedItem.getType())
+						.map(RestrictedItem::serialize)
+						.collect(Collectors.toList())
 		);
 
 		ConfigManager.getMainConfig().saveAsync();

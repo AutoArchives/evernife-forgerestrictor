@@ -1,10 +1,9 @@
-package br.com.finalcraft.finalforgerestrictor.protectionhandler.integration;
+package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration;
 
-import br.com.finalcraft.evernifecore.logger.ECLogger;
 import br.com.finalcraft.evernifecore.logger.debug.IDebugModule;
-import br.com.finalcraft.evernifecore.minecraft.vector.BlockPos;
-import br.com.finalcraft.evernifecore.vectors.CuboidSelection;
-import br.com.finalcraft.finalforgerestrictor.protectionhandler.ProtectionHandler;
+import br.com.finalcraft.evernifecore.math.game.selection.CuboidSelection;
+import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
+import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.ProtectionHandler;
 import com.iridium.iridiumskyblock.IridiumSkyblock;
 import com.iridium.iridiumskyblock.api.IridiumSkyblockAPI;
 import com.iridium.iridiumskyblock.database.Island;
@@ -20,8 +19,8 @@ import java.util.List;
 
 public class IridiumSkyBlockHandler extends ProtectionHandler {
 
-	public IridiumSkyBlockHandler(ECLogger logger, IDebugModule debugModule) {
-		super(logger, debugModule);
+	public IridiumSkyBlockHandler(IDebugModule debugModule) {
+		super(debugModule);
 	}
 
 	@Override
@@ -36,16 +35,6 @@ public class IridiumSkyBlockHandler extends ProtectionHandler {
 		User user = IridiumSkyblock.getInstance().getUserManager().getUser(player);
 
 		return IridiumSkyblock.getInstance().getTeamManager().getTeamPermission(island, user, PermissionType.BLOCK_BREAK);
-	}
-
-	@Override
-	public boolean canAccess(Player player, Location location) {
-		return canBuild(player, location);
-	}
-
-	@Override
-	public boolean canUse(Player player, Location location) {
-		return canBuild(player, location);
 	}
 
 	@Override
@@ -83,11 +72,11 @@ public class IridiumSkyBlockHandler extends ProtectionHandler {
 			return true;
 		}
 
-		CuboidSelection cuboidSelection = CuboidSelection.of(BlockPos.from(location)).expand(range);
+		CuboidSelection cuboidSelection = CuboidSelection.of(FCBukkitUtil.adaptBlockPos(location)).expand(range);
 
 		List<Location> fourCorners = Arrays.asList(
-				cuboidSelection.getMinium().getLocation(location.getWorld()),
-				cuboidSelection.getMaximum().getLocation(location.getWorld()),
+				cuboidSelection.getMinium().getAdapter().getLocation(location.getWorld()),
+				cuboidSelection.getMaximum().getAdapter().getLocation(location.getWorld()),
 				new Location(location.getWorld(), cuboidSelection.getMinium().getX(), location.getY(), cuboidSelection.getMaximum().getZ()),
 				new Location(location.getWorld(), cuboidSelection.getMaximum().getX(), location.getY(), cuboidSelection.getMinium().getZ())
 		);

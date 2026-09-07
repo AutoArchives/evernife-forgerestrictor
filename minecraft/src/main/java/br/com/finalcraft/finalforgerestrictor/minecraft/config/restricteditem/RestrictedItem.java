@@ -1,7 +1,8 @@
-package br.com.finalcraft.finalforgerestrictor.config.restricteditem;
+package br.com.finalcraft.finalforgerestrictor.minecraft.config.restricteditem;
 
-import br.com.finalcraft.evernifecore.util.FCInputReader;
-import br.com.finalcraft.evernifecore.util.FCItemUtils;
+import br.com.finalcraft.evernifecore.minecraft.util.FCItemUtils;
+import br.com.finalcraft.everylibs.util.FCInputReader;
+import br.com.finalcraft.finalforgerestrictor.common.restricteditem.RestrictionType;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;

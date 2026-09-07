@@ -1,17 +1,15 @@
-package br.com.finalcraft.finalforgerestrictor.listener;
+package br.com.finalcraft.finalforgerestrictor.minecraft.listener;
 
 import br.com.finalcraft.evernifecore.listeners.base.ECListener;
-import br.com.finalcraft.evernifecore.material.FCMaterialUtil;
-import br.com.finalcraft.evernifecore.util.FCBukkitUtil;
-import br.com.finalcraft.finalforgerestrictor.PermissionNodes;
-import br.com.finalcraft.finalforgerestrictor.config.restricteditem.RestrictedItem;
-import br.com.finalcraft.finalforgerestrictor.config.restricteditem.RestrictionType;
-import br.com.finalcraft.finalforgerestrictor.config.settings.FFResSettings;
-import br.com.finalcraft.finalforgerestrictor.confiscation.ConfiscationManager;
-import br.com.finalcraft.finalforgerestrictor.protectionhandler.ProtectionHandler;
-import br.com.finalcraft.finalforgerestrictor.protectionhandler.ProtectionPlugins;
-import me.ryanhamshire.GriefPrevention.GriefPrevention;
-import net.kaikk.mc.gpp.GriefPreventionPlus;
+import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
+import br.com.finalcraft.evernifecore.minecraft.util.FCMaterialUtil;
+import br.com.finalcraft.finalforgerestrictor.common.PermissionNodes;
+import br.com.finalcraft.finalforgerestrictor.common.restricteditem.RestrictionType;
+import br.com.finalcraft.finalforgerestrictor.minecraft.config.restricteditem.RestrictedItem;
+import br.com.finalcraft.finalforgerestrictor.minecraft.config.settings.FFResSettings;
+import br.com.finalcraft.finalforgerestrictor.minecraft.confiscation.ConfiscationManager;
+import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.ProtectionHandler;
+import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.ProtectionPlugins;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
@@ -127,16 +125,9 @@ public class PlayerListener implements ECListener {
 		}
 
 		if (heldItem != null){
-			// ignore investigation tool on GPP
-			if (ProtectionPlugins.GriefPreventionPlus != null){
-				if (heldItem.getType() == GriefPreventionPlus.getInstance().config.claims_investigationTool) {
-					return;
-				}
-			}
-
-			// ignore investigation tool on GP
-			if (ProtectionPlugins.GriefPrevention != null){
-				if (heldItem.getType() == GriefPrevention.instance.config_claims_investigationTool) {
+			// inspecting a claim is not using the item; each protection plugin knows its own tool
+			for (ProtectionHandler protection : ProtectionPlugins.getHandlers()) {
+				if (protection.isInvestigationTool(heldItem)) {
 					return;
 				}
 			}
@@ -288,32 +279,6 @@ public class PlayerListener implements ECListener {
 			}
 		}
 	}
-
-
-//	@EventHandler(ignoreCancelled = true, priority = EventPriority.NORMAL)
-//	public void onProjectileLaunch(ProjectileLaunchEvent event) {
-//		final Projectile projectile = event.getEntity();
-//
-//		if (projectile.getShooter() instanceof Player) {
-//			final Player player = (Player) projectile.getShooter();
-//
-//			if (!FFResSettings.isWorldEnabled(player.getWorld())){
-//				return;
-//			}
-//
-//			Block targetBlock = FCBukkitUtil.getTargetBlock(player, 100); // TODO max distance to config
-//
-//			if (targetBlock==null) {
-//				event.setCancelled(true);
-//				projectile.remove(); // In order to prevent targeting any far away protected area, remove the projectile. (TODO use a items list for this feature?)
-//			} else {
-//				if (this.canProjectileHitLocation(projectile, targetBlock.getLocation())) { // Check if the target block can be hit by this player
-//					event.setCancelled(true);
-//					this.confiscateInventory(player);
-//				}
-//			}
-//		}
-//	}
 
 	@EventHandler(priority = EventPriority.NORMAL)
 	public void onProjectileHit(ProjectileHitEvent event) {

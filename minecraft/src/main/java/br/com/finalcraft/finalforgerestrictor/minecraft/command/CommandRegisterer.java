@@ -1,13 +1,13 @@
-package br.com.finalcraft.finalforgerestrictor.command;
+package br.com.finalcraft.finalforgerestrictor.minecraft.command;
 
 import br.com.finalcraft.evernifecore.commands.finalcmd.FinalCMDManager;
-import org.bukkit.plugin.java.JavaPlugin;
+import br.com.finalcraft.evernifecore.ecplugin.ECPluginData;
 
 public class CommandRegisterer {
 
-    public static void registerCommands(JavaPlugin pluginInstance) {
+    public static void registerCommands(ECPluginData pluginData) {
 
-        FinalCMDManager.registerCommand(pluginInstance, CMDForgeRestrict.class);
+        FinalCMDManager.registerCommand(pluginData, CMDForgeRestrict.class);
 
     }
 

@@ -1,10 +1,9 @@
-package br.com.finalcraft.finalforgerestrictor.protectionhandler.integration;
+package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration;
 
-import br.com.finalcraft.evernifecore.logger.ECLogger;
 import br.com.finalcraft.evernifecore.logger.debug.IDebugModule;
-import br.com.finalcraft.evernifecore.minecraft.vector.BlockPos;
-import br.com.finalcraft.evernifecore.vectors.CuboidSelection;
-import br.com.finalcraft.finalforgerestrictor.protectionhandler.ProtectionHandler;
+import br.com.finalcraft.evernifecore.math.game.selection.CuboidSelection;
+import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
+import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.ProtectionHandler;
 import com.bgsoftware.superiorskyblock.api.SuperiorSkyblockAPI;
 import com.bgsoftware.superiorskyblock.api.island.Island;
 import com.bgsoftware.superiorskyblock.api.island.IslandPrivilege;
@@ -19,8 +18,8 @@ import java.util.List;
 
 public class SuperiorSkyBlockHandler extends ProtectionHandler {
 
-	public SuperiorSkyBlockHandler(ECLogger logger, IDebugModule debugModule) {
-		super(logger, debugModule);
+	public SuperiorSkyBlockHandler(IDebugModule debugModule) {
+		super(debugModule);
 	}
 
 	private boolean hasNoIslandOrHasPermission(Player player, Location location, IslandPrivilege privilege) {
@@ -31,16 +30,6 @@ public class SuperiorSkyBlockHandler extends ProtectionHandler {
 	@Override
 	public boolean canBuild(Player player, Location location) {
 		return hasNoIslandOrHasPermission(player, location, IslandPrivileges.BUILD);
-	}
-
-	@Override
-	public boolean canAccess(Player player, Location location) {
-		return canInteract(player, location);
-	}
-
-	@Override
-	public boolean canUse(Player player, Location location) {
-		return canInteract(player, location);
 	}
 
 	@Override
@@ -66,12 +55,12 @@ public class SuperiorSkyBlockHandler extends ProtectionHandler {
 	@Override
 	public boolean canUseAoE(Player player, Location location, int range) {
 
-		CuboidSelection cuboidSelection = CuboidSelection.of(BlockPos.from(location)).expand(range);
+		CuboidSelection cuboidSelection = CuboidSelection.of(FCBukkitUtil.adaptBlockPos(location)).expand(range);
 
 		List<Location> fourCornersAndCenter = Arrays.asList(
 				location,
-				cuboidSelection.getMinium().getLocation(location.getWorld()),
-				cuboidSelection.getMaximum().getLocation(location.getWorld()),
+				cuboidSelection.getMinium().getAdapter().getLocation(location.getWorld()),
+				cuboidSelection.getMaximum().getAdapter().getLocation(location.getWorld()),
 				new Location(location.getWorld(), cuboidSelection.getMinium().getX(), location.getY(), cuboidSelection.getMaximum().getZ()),
 				new Location(location.getWorld(), cuboidSelection.getMaximum().getX(), location.getY(), cuboidSelection.getMinium().getZ())
 		);

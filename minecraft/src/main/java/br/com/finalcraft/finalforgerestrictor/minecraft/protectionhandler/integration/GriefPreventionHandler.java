@@ -1,14 +1,14 @@
-package br.com.finalcraft.finalforgerestrictor.protectionhandler.integration;
+package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration;
 
 import br.com.finalcraft.evernifecore.locale.FCLocale;
 import br.com.finalcraft.evernifecore.locale.LocaleMessage;
 import br.com.finalcraft.evernifecore.locale.LocaleType;
-import br.com.finalcraft.evernifecore.logger.ECLogger;
 import br.com.finalcraft.evernifecore.logger.debug.IDebugModule;
-import br.com.finalcraft.evernifecore.minecraft.vector.BlockPos;
-import br.com.finalcraft.evernifecore.reflection.MethodInvoker;
-import br.com.finalcraft.evernifecore.util.FCReflectionUtil;
-import br.com.finalcraft.finalforgerestrictor.protectionhandler.ProtectionHandler;
+import br.com.finalcraft.evernifecore.math.game.vector.blockpos.BlockPos;
+import br.com.finalcraft.everylibs.reflection.FCReflectionUtil;
+import br.com.finalcraft.everylibs.reflection.MethodInvoker;
+import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
+import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.ProtectionHandler;
 import me.ryanhamshire.GriefPrevention.Claim;
 import me.ryanhamshire.GriefPrevention.EntityEventHandler;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
@@ -21,6 +21,7 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.inventory.ItemStack;
 
 import java.util.Collection;
 import java.util.HashMap;
@@ -30,50 +31,31 @@ import java.util.Objects;
 
 public class GriefPreventionHandler extends ProtectionHandler {
 
-	public GriefPreventionHandler(ECLogger logger, IDebugModule debugModule) {
-		super(logger, debugModule);
+	public GriefPreventionHandler(IDebugModule debugModule) {
+		super(debugModule);
 	}
 
-	@FCLocale(lang = LocaleType.EN_US, text = "§e§l ▶ §cVocê está muito perto de um Claim para fazer isso!")
-	@FCLocale(lang = LocaleType.PT_BR, text = "§e§l ▶ §cYou are to close to a claim to do that!!")
+	@FCLocale(lang = LocaleType.PT_BR, text = "§e§l ▶ §cVocê está muito perto de um Claim para fazer isso!")
+	@FCLocale(lang = LocaleType.EN_US, text = "§e§l ▶ §cYou are to close to a claim to do that!!")
 	private static LocaleMessage YOU_ARE_TOO_CLOSE_TO_A_CLAIM;
+
+	@Override
+	public boolean isInvestigationTool(ItemStack itemStack) {
+		return itemStack.getType() == GriefPrevention.instance.config_claims_investigationTool;
+	}
 
 	@Override
 	public boolean canBuild(Player player, Location location) {
 		String reason = GriefPrevention.instance.allowBuild(player, location, Material.STONE);
-		
+
 		if (reason == null) {
 			return true;
 		}
-		
+
 		player.sendMessage(reason);
 		return false;
 	}
 
-	@Override
-	public boolean canAccess(Player player, Location location) {
-		PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());
-		Claim claim = GriefPrevention.instance.dataStore.getClaimAt(location, false, playerData.lastClaim);
-
-		if (claim == null) {
-			return true;
-		}
-
-		String reason = claim.allowAccess(player);
-		
-		if (reason == null) {
-			return true;
-		}
-		
-		player.sendMessage(reason);
-		return false;
-	}
-
-	@Override
-	public boolean canUse(Player player, Location location) {
-		return this.canBuild(player, location);
-	}
-	
 	@Override
 	public boolean canOpenContainer(Player player, Block block) {
 		PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());
@@ -100,7 +82,7 @@ public class GriefPreventionHandler extends ProtectionHandler {
 
 
 	private final EntityEventHandler dummyEntityEventHandler = new EntityEventHandler(null, GriefPrevention.instance);
-	private final MethodInvoker handleEntityDamageEvent = FCReflectionUtil.getMethod(EntityEventHandler.class, "handleEntityDamageEvent");
+	private final MethodInvoker<?> handleEntityDamageEvent = FCReflectionUtil.getMethods().getMethod(EntityEventHandler.class, "handleEntityDamageEvent");
 	@Override
 	public boolean canAttack(Player damager, Entity damaged) {
 
@@ -120,7 +102,7 @@ public class GriefPreventionHandler extends ProtectionHandler {
 	public boolean canProjectileHit(Player player, Location location) {
 		return this.canBuild(player, location);
 	}
-	
+
 	@Override
 	public boolean canUseAoE(Player player, Location location, int range) {
 		PlayerData playerData = GriefPrevention.instance.dataStore.getPlayerData(player.getUniqueId());
@@ -133,12 +115,12 @@ public class GriefPreventionHandler extends ProtectionHandler {
 				player.sendMessage(message);
 				return false;
 			}
-			
+
 			if (claimContains(claim, location, range)) {
 				// the item's range is in this claim's boundaries. You're allowed to use this item.
 				return true;
 			}
-			
+
 			if (claim.parent != null) {
 				// you're on a subdivision
 				message = claim.parent.allowBuild(player, Material.STONE);
@@ -147,25 +129,25 @@ public class GriefPreventionHandler extends ProtectionHandler {
 					player.sendMessage(message);
 					return false;
 				}
-			
+
 				if (claimContains(claim, location, range)) {
 				    // the restricted item's range is in the top claim's boundaries. you're allowed to use this item.
 					return true;
 				}
 			}
 		}
-		
+
 		// the range is not entirely on a claim you're trusted in... we need to search for nearby claims too.
 		for (Claim nClaim : getChunksAroundLocation(location, range).values()) {
 			if (nClaim.allowBuild(player, Material.STONE) != null) {
-				YOU_ARE_TOO_CLOSE_TO_A_CLAIM.send(player);
+				YOU_ARE_TOO_CLOSE_TO_A_CLAIM.send(FCBukkitUtil.adapt(player));
 				// if not allowed on claims in range, disallow.
 				return false;
 			}
 		}
 		return true;
 	}
-	
+
 	static boolean claimContains(Claim claim, Location location, int range) {
 		return (claim.contains(new Location(location.getWorld(), location.getBlockX()+range, 0, location.getBlockZ()+range), true, false) &&
 				claim.contains(new Location(location.getWorld(), location.getBlockX()-range, 0, location.getBlockZ()-range), true, false));
@@ -180,8 +162,8 @@ public class GriefPreventionHandler extends ProtectionHandler {
 	// This is a translation of the original method from GriefPreventionPlus
 	public Map<Long, Claim> getChunksAroundLocation(Location loc, int blocksRange) {
 
-		Location lesserBoundaryCorner = new BlockPos(loc.getBlockX() - blocksRange, 0, loc.getBlockZ() - blocksRange).getLocation(loc.getWorld());
-		Location greaterBoundaryCorner = new BlockPos(loc.getBlockX() + blocksRange, 255, loc.getBlockZ() + blocksRange).getLocation(loc.getWorld());
+		Location lesserBoundaryCorner = BlockPos.of(loc.getBlockX() - blocksRange, 0, loc.getBlockZ() - blocksRange).getAdapter().getLocation(loc.getWorld());
+		Location greaterBoundaryCorner = BlockPos.of(loc.getBlockX() + blocksRange, 255, loc.getBlockZ() + blocksRange).getAdapter().getLocation(loc.getWorld());
 
 		BoundingBox boundingBox = new BoundingBox(lesserBoundaryCorner, greaterBoundaryCorner);
 

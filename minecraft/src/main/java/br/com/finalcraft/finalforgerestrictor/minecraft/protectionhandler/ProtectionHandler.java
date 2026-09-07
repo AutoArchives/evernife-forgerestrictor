@@ -1,36 +1,28 @@
-package br.com.finalcraft.finalforgerestrictor.protectionhandler;
+package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler;
 
-import br.com.finalcraft.evernifecore.logger.ECLogger;
 import br.com.finalcraft.evernifecore.logger.debug.IDebugModule;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
 
 /**
- * This is the interface used by ForgeRestrictor in order
- * to check permissions on other protection plugins.
- * <p>
- * Protection plugin developers should implement this interface
- * and make a pull request to add it to net.kaikk.mc.fr.protectionplugins
- * package. A proper name for a class that implements this interface is
- * [ProtectionPluginName]Handler, e.g.
- * @see GriefPreventionPlusHandler
- * @see WorldGuardHandler
- * @see PlotSquaredHandler
- * */
+ * What this plugin asks a protection plugin before letting an event through. One subclass per
+ * supported protection plugin, and the third-party imports never leave it - which is what lets a
+ * server run without any of them.
+ *
+ * <p>Not to be confused with EverNifeCore's own
+ * {@code minecraft.protection.integration.ProtectionHandler}: that one answers a smaller set of
+ * questions over three claim plugins, and this one asks the questions this plugin needs over
+ * seven.</p>
+ */
 public abstract class ProtectionHandler {
 
-	private final ECLogger logger;
 	private final IDebugModule debugModule;
 
-	public ProtectionHandler(ECLogger logger, IDebugModule debugModule) {
-		this.logger = logger;
+	public ProtectionHandler(IDebugModule debugModule) {
 		this.debugModule = debugModule;
-	}
-
-	public ECLogger getLog() {
-		return logger;
 	}
 
 	public IDebugModule getDebugModule() {
@@ -41,8 +33,17 @@ public abstract class ProtectionHandler {
 	 * Returns the name of the protection plugin.
 	 * */
 	public abstract String getName();
-	
-	/** 
+
+	/**
+	 * The tool this protection plugin gives its players to inspect a claim. Clicking it is not an
+	 * attempt to use the item, so the listener lets it through instead of confiscating an inventory
+	 * for it. No such tool by default.
+	 * */
+	public boolean isInvestigationTool(ItemStack itemStack) {
+		return false;
+	}
+
+	/**
 	 * Returns whether or not the player has build permission at
 	 * the specified location.
 	 * @param	player		the player to check for build permission
@@ -50,37 +51,17 @@ public abstract class ProtectionHandler {
 	 * @return				whether or not the player has permission to build at the location
 	 * */
 	public abstract boolean canBuild(Player player, Location location);
-	
-	/** 
-	 * Returns whether or not the player has the permission to
-	 * access to levers, buttons, etc. at the specified target location.
-	 * @param	player		the player to check for access permission
-	 * @param	location	the location to check for access permission
-	 * @return				whether or not the player has access permission at the target location
-	 * */
-	public abstract boolean canAccess(Player player, Location location);
-	
-	/** 
-	 * Returns whether or not the player has the permission to use the
-	 * item in hand at the specified target location.
-	 * @param	player		the player to check for use permission
-	 * @param	location	the location to check for use permission
-	 * @return				whether or not the player has use permission at the target location
-	 * */
-	public abstract boolean canUse(Player player, Location location);
-	
-	/** 
+
+	/**
 	 * Returns whether or not the player has the permission to open the
 	 * specified block container (chests, furnaces, etc.).
-	 * The specified block implements InventoryHolder interface.
 	 * @param	player		the player to check for open container permission
 	 * @param	block		the block to check for open container permission
 	 * @return				whether or not the player can open the container
-	 * @see org.bukkit.inventory.InventoryHolder
 	 * */
 	public abstract boolean canOpenContainer(Player player, Block block);
-	
-	/** 
+
+	/**
 	 * Returns whether or not the player has the permission to
 	 * interact with a block at the target location.
 	 * @param	player		the player to check for interact permission
@@ -89,7 +70,7 @@ public abstract class ProtectionHandler {
 	 * */
 	public abstract boolean canInteract(Player player, Location location);
 
-	/** 
+	/**
 	 * Returns whether or not the player has the permission to attack the specified entity.
 	 * @param	damager		the player to check for attack permission
 	 * @param	damaged		the entity attacked by the player
@@ -97,8 +78,8 @@ public abstract class ProtectionHandler {
 	 * @see org.bukkit.entity.Entity
 	 * */
 	public abstract boolean canAttack(Player damager, Entity damaged);
-	
-	/** 
+
+	/**
 	 * Returns whether or not the player has the permission to hit the target
 	 * location with a projectile (e.g. arrow).
 	 * @param	player		the player to check for permission
@@ -106,8 +87,8 @@ public abstract class ProtectionHandler {
 	 * @return				whether or not the player can hit the target location with a projectile
 	 * */
 	public abstract boolean canProjectileHit(Player player, Location location);
-	
-	/** 
+
+	/**
 	 * Returns whether or not the player has the permission to use an Area of Effect item at
 	 * the specified location. The Area of Effect has the specified range in blocks.
 	 * @param	player		the player to check for permission

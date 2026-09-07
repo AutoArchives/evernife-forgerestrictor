@@ -1,7 +1,7 @@
-package br.com.finalcraft.finalforgerestrictor.config.data;
+package br.com.finalcraft.finalforgerestrictor.minecraft.confiscation;
 
-import br.com.finalcraft.evernifecore.util.FCItemUtils;
-import br.com.finalcraft.finalforgerestrictor.FinalForgeRestrictor;
+import br.com.finalcraft.evernifecore.minecraft.util.FCItemUtils;
+import br.com.finalcraft.finalforgerestrictor.minecraft.FinalForgeRestrictorBukkitPlugin;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -25,7 +25,7 @@ public class ConfiscatedInventory {
 				this.player.getInventory().setContents(this.confiscatedItems);
 				this.hasBeenRestored = true;
 			} else {
-				FinalForgeRestrictor.getLog().warning("Couldn't restore " + this.player.getName() + "'s confiscated inventory, content: " + this.inventoryContent());
+				FinalForgeRestrictorBukkitPlugin.get().getLog().warning("Couldn't restore " + this.player.getName() + "'s confiscated inventory, content: " + this.inventoryContent());
 			}
 		}
 	}

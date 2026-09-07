@@ -1,4 +1,4 @@
-package br.com.finalcraft.finalforgerestrictor.integration.worldguard.flags;
+package br.com.finalcraft.finalforgerestrictor.minecraft.integration.worldguard.flags;
 
 import com.sk89q.worldguard.protection.flags.StateFlag;
 

@@ -1,11 +1,11 @@
-package br.com.finalcraft.finalforgerestrictor.protectionhandler.integration;
+package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration;
 
 import br.com.finalcraft.evernifecore.locale.FCLocale;
 import br.com.finalcraft.evernifecore.locale.LocaleMessage;
 import br.com.finalcraft.evernifecore.locale.LocaleType;
-import br.com.finalcraft.evernifecore.logger.ECLogger;
 import br.com.finalcraft.evernifecore.logger.debug.IDebugModule;
-import br.com.finalcraft.finalforgerestrictor.protectionhandler.ProtectionHandler;
+import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
+import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.ProtectionHandler;
 import net.kaikk.mc.gpp.Claim;
 import net.kaikk.mc.gpp.GriefPreventionPlus;
 import org.bukkit.Location;
@@ -14,17 +14,23 @@ import org.bukkit.entity.Animals;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Villager;
+import org.bukkit.inventory.ItemStack;
 
 
 public class GriefPreventionPlusHandler extends ProtectionHandler {
 
-	public GriefPreventionPlusHandler(ECLogger logger, IDebugModule debugModule) {
-		super(logger, debugModule);
+	public GriefPreventionPlusHandler(IDebugModule debugModule) {
+		super(debugModule);
 	}
 
-	@FCLocale(lang = LocaleType.EN_US, text = "§e§l ▶ §cVocê está muito perto de um Claim para fazer isso!")
-	@FCLocale(lang = LocaleType.PT_BR, text = "§e§l ▶ §cYou are to close to a claim to do that!!")
+	@FCLocale(lang = LocaleType.PT_BR, text = "§e§l ▶ §cVocê está muito perto de um Claim para fazer isso!")
+	@FCLocale(lang = LocaleType.EN_US, text = "§e§l ▶ §cYou are to close to a claim to do that!!")
 	private static LocaleMessage YOU_ARE_TOO_CLOSE_TO_A_CLAIM;
+
+	@Override
+	public boolean isInvestigationTool(ItemStack itemStack) {
+		return itemStack.getType() == GriefPreventionPlus.getInstance().config.claims_investigationTool;
+	}
 
 	@Override
 	public boolean canBuild(Player player, Location location) {
@@ -32,39 +38,17 @@ public class GriefPreventionPlusHandler extends ProtectionHandler {
 		if (claim == null) {
 			return true;
 		}
-		
+
 		String reason = claim.canBuild(player);
-		
+
 		if (reason == null) {
 			return true;
 		}
-		
+
 		player.sendMessage(reason);
 		return false;
 	}
 
-	@Override
-	public boolean canAccess(Player player, Location location) {
-		Claim claim = GriefPreventionPlus.getInstance().getDataStore().getClaimAt(location, false);
-		if (claim == null) {
-			return true;
-		}
-		
-		String reason = claim.canAccess(player);
-		
-		if (reason == null) {
-			return true;
-		}
-		
-		player.sendMessage(reason);
-		return false;
-	}
-
-	@Override
-	public boolean canUse(Player player, Location location) {
-		return this.canBuild(player, location);
-	}
-	
 	@Override
 	public boolean canOpenContainer(Player player, Block block) {
 		Claim claim = GriefPreventionPlus.getInstance().getDataStore().getClaimAt(block.getLocation(), false);
@@ -94,12 +78,12 @@ public class GriefPreventionPlusHandler extends ProtectionHandler {
 			if (!GriefPreventionPlus.getInstance().config.pvp_enabledWorlds.contains(damaged.getWorld().getUID())) {
 				return false;
 			}
-			
+
 			Claim claim = GriefPreventionPlus.getInstance().getDataStore().getClaimAt(damaged.getLocation(), false);
 			if (claim == null) {
 				return true;
 			}
-			
+
 			if (claim.isAdminClaim()) {
 				if (claim.getParent() == null) {
 					if (GriefPreventionPlus.getInstance().config.pvp_noCombatInAdminLandClaims) {
@@ -115,12 +99,12 @@ public class GriefPreventionPlusHandler extends ProtectionHandler {
 					return false;
 				}
 			}
-			
+
 			String reason = claim.canBuild(damager);
 			if (reason == null) {
 				return true;
 			}
-			
+
 			damager.sendMessage(reason);
 		} else if (damaged instanceof Animals || damaged instanceof Villager) {
 			Claim claim = GriefPreventionPlus.getInstance().getDataStore().getClaimAt(damaged.getLocation(), false);
@@ -138,7 +122,7 @@ public class GriefPreventionPlusHandler extends ProtectionHandler {
 		} else {
 			return true;
 		}
-		
+
 		return false;
 	}
 
@@ -146,7 +130,7 @@ public class GriefPreventionPlusHandler extends ProtectionHandler {
 	public boolean canProjectileHit(Player player, Location location) {
 		return this.canBuild(player, location);
 	}
-	
+
 	@Override
 	public boolean canUseAoE(Player player, Location location, int range) {
 		Claim claim = GriefPreventionPlus.getInstance().getDataStore().getClaimAt(location, false);
@@ -155,37 +139,37 @@ public class GriefPreventionPlusHandler extends ProtectionHandler {
 				// you have no perms on this claim, disallow.
 				return false;
 			}
-			
+
 			if (claimContains(claim, location, range)) {
 				// the item's range is in this claim's boundaries. You're allowed to use this item.
 				return true;
 			}
-			
+
 			if (claim.getParent() != null) {
 				// you're on a subdivision
 				if (claim.getParent().canBuild(player) != null) {
 					// you have no build permission on the top claim... disallow.
 					return false;
 				}
-			
+
 				if (claimContains(claim, location, range)) {
 				    // the restricted item's range is in the top claim's boundaries. you're allowed to use this item.
 					return true;
 				}
 			}
 		}
-		
+
 		// the range is not entirely on a claim you're trusted in... we need to search for nearby claims too.
 		for (Claim nClaim : GriefPreventionPlus.getInstance().getDataStore().posClaimsGet(location, range).values()) {
 			if (nClaim.canBuild(player) != null) {
-				YOU_ARE_TOO_CLOSE_TO_A_CLAIM.send(player);
+				YOU_ARE_TOO_CLOSE_TO_A_CLAIM.send(FCBukkitUtil.adapt(player));
 				// if not allowed on claims in range, disallow.
 				return false;
 			}
 		}
 		return true;
 	}
-	
+
 	static boolean claimContains(Claim claim, Location location, int range) {
 		return (claim.contains(new Location(location.getWorld(), location.getBlockX()+range, 0, location.getBlockZ()+range), true, false) &&
 				claim.contains(new Location(location.getWorld(), location.getBlockX()-range, 0, location.getBlockZ()-range), true, false));

@@ -1,15 +1,15 @@
-package br.com.finalcraft.finalforgerestrictor.protectionhandler.integration;
+package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration;
 
 import br.com.finalcraft.evernifecore.locale.FCLocale;
 import br.com.finalcraft.evernifecore.locale.LocaleMessage;
 import br.com.finalcraft.evernifecore.locale.LocaleType;
-import br.com.finalcraft.evernifecore.logger.ECLogger;
 import br.com.finalcraft.evernifecore.logger.debug.IDebugModule;
-import br.com.finalcraft.evernifecore.minecraft.vector.BlockPos;
+import br.com.finalcraft.evernifecore.math.game.selection.CuboidSelection;
+import br.com.finalcraft.evernifecore.math.game.vector.blockpos.BlockPos;
+import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
 import br.com.finalcraft.evernifecore.util.FCPosUtil;
-import br.com.finalcraft.evernifecore.util.commons.MinMax;
-import br.com.finalcraft.evernifecore.vectors.CuboidSelection;
-import br.com.finalcraft.finalforgerestrictor.protectionhandler.ProtectionHandler;
+import br.com.finalcraft.everylibs.commons.MinMax;
+import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.ProtectionHandler;
 import com.plotsquared.bukkit.util.BukkitUtil;
 import com.plotsquared.core.PlotSquared;
 import com.plotsquared.core.plot.Plot;
@@ -28,18 +28,18 @@ import java.util.stream.Collectors;
 
 public class PlotSquaredHandler extends ProtectionHandler {
 
-	public PlotSquaredHandler(ECLogger logger, IDebugModule debugModule) {
-		super(logger, debugModule);
+	public PlotSquaredHandler(IDebugModule debugModule) {
+		super(debugModule);
 	}
 
-    @FCLocale(lang = LocaleType.EN_US, text = "§e§l ▶ §cVocê precisa estar dentro do centro do seu Plot para fazer isso!")
-    @FCLocale(lang = LocaleType.PT_BR, text = "§e§l ▶ §cYou must be inside the center of your plot to do that.")
+    @FCLocale(lang = LocaleType.PT_BR, text = "§e§l ▶ §cVocê precisa estar dentro do centro do seu Plot para fazer isso!")
+    @FCLocale(lang = LocaleType.EN_US, text = "§e§l ▶ §cYou must be inside the center of your plot to do that.")
     private static LocaleMessage YOU_MUST_BE_INSIDE_THE_CENTER_OF_YOUR_PLOT;
 
 	@Override
 	public boolean canBuild(Player player, Location location) {
 
-		this.getLog().debugModule(this.getDebugModule(), () -> {
+		this.getDebugModule().debug(() -> {
 			return String.format("Checking Plot for player %s at location [%s, %d, %d, %d]", player.getName(), location.getWorld().getName(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
 		});
 
@@ -53,31 +53,21 @@ public class PlotSquaredHandler extends ProtectionHandler {
 				boolean isTrusted = isTrusted(plot, player);
 				boolean isAdded = isAddAvailable(plot, player);
 				boolean result = isOwner || isTrusted || isAdded;
-				this.getLog().debugModule(this.getDebugModule(), () -> {
+				this.getDebugModule().debug(() -> {
 					return String.format("Plot %s found for player %s | isOwner: %s, isTrusted: %s, isAdded: %s -> result: %s", plot.getId(), player.getName(), isOwner, isTrusted, isAdded, result);
 				});
 				return result;
 			}
-			this.getLog().debugModule(this.getDebugModule(), () -> {
+			this.getDebugModule().debug(() -> {
 				return String.format("No plot found at location for player %s in plotArea %s", player.getName(), plotArea.getWorldName());
 			});
 		} else {
-			this.getLog().debugModule(this.getDebugModule(), () -> {
+			this.getDebugModule().debug(() -> {
 				return String.format("No PlotArea found at location for player %s, allowing action", player.getName());
 			});
 		}
 
 		return true;
-	}
-
-	@Override
-	public boolean canAccess(Player player, Location location) {
-		return canBuild(player, location);
-	}
-
-	@Override
-	public boolean canUse(Player player, Location location) {
-		return canBuild(player, location);
 	}
 
 	@Override
@@ -103,7 +93,7 @@ public class PlotSquaredHandler extends ProtectionHandler {
 	@Override
 	public boolean canUseAoE(Player player, Location location, int range) {
 
-        this.getLog().debugModule(this.getDebugModule(), () -> {
+        this.getDebugModule().debug(() -> {
             return String.format(
                     "[%s] Checking AoE at location [%s, %d, %d, %d] with range %d",
                     player.getName(),
@@ -115,10 +105,10 @@ public class PlotSquaredHandler extends ProtectionHandler {
             );
         });
 
-		CuboidSelection cuboidSelection = CuboidSelection.of(BlockPos.from(location)).expand(range);
+		CuboidSelection cuboidSelection = CuboidSelection.of(FCBukkitUtil.adaptBlockPos(location)).expand(range);
 
-		Location minLoc = cuboidSelection.getMinium().getLocation(location.getWorld());
-		Location maxLoc = cuboidSelection.getMaximum().getLocation(location.getWorld());
+		Location minLoc = cuboidSelection.getMinium().getAdapter().getLocation(location.getWorld());
+		Location maxLoc = cuboidSelection.getMaximum().getAdapter().getLocation(location.getWorld());
 
 		com.plotsquared.core.location.Location plotMinLoc = BukkitUtil.adapt(minLoc);
 		com.plotsquared.core.location.Location plotMaxLoc = BukkitUtil.adapt(maxLoc);
@@ -134,7 +124,7 @@ public class PlotSquaredHandler extends ProtectionHandler {
 
 		//Not inside a plot, not on plot-world probably?
 		if (plotAreas.size() == 0){
-			this.getLog().debugModule(this.getDebugModule(), () -> {
+			this.getDebugModule().debug(() -> {
 				return String.format("[%s] No PlotAreas (probably not a PlotWorld) found for AoE check, allowing action", player.getName());
 			});
 			return true;
@@ -142,7 +132,7 @@ public class PlotSquaredHandler extends ProtectionHandler {
 
 		//More than one plot present on the range, deny the action
 		if (plotAreas.size() != 1){
-			this.getLog().debugModule(this.getDebugModule(), () -> {
+			this.getDebugModule().debug(() -> {
 				return String.format("[%s] Multiple PlotAreas (%d) found for AoE check, denying action", player.getName(), plotAreas.size());
 			});
 			return false;
@@ -153,7 +143,7 @@ public class PlotSquaredHandler extends ProtectionHandler {
         Plot plot = plotArea.getPlot(BukkitUtil.adapt(minLoc));
 
         if (plot == null){
-            this.getLog().debugModule(this.getDebugModule(), () -> {
+            this.getDebugModule().debug(() -> {
                 return String.format("[%s] No Plot found for AoE check at location", player.getName());
             });
             return false;
@@ -163,8 +153,8 @@ public class PlotSquaredHandler extends ProtectionHandler {
 
         MinMax<BlockPos> minimumAndMaximum = FCPosUtil.getMinimumAndMaximum(
                 Arrays.asList(
-                        BlockPos.at(corners[0].getX(), corners[0].getY(), corners[0].getZ()),
-                        BlockPos.at(corners[1].getX(), corners[1].getY(), corners[1].getZ())
+                        BlockPos.of(corners[0].getX(), corners[0].getY(), corners[0].getZ()),
+                        BlockPos.of(corners[1].getX(), corners[1].getY(), corners[1].getZ())
                 )
         );
 
@@ -192,7 +182,7 @@ public class PlotSquaredHandler extends ProtectionHandler {
             shouldAllow = true;
         }
 
-        this.getLog().debugModule(this.getDebugModule(), () -> {
+        this.getDebugModule().debug(() -> {
 			return String.format("[%s] AoE CornerCheck [%s: %s, %s: %s, %s: %s, %s: %s] == %s",
 					player.getName(),
                     corner1, containsCorner1,

@@ -1,6 +1,7 @@
-package br.com.finalcraft.finalforgerestrictor.command;
+package br.com.finalcraft.finalforgerestrictor.minecraft.command;
 
-import br.com.finalcraft.evernifecore.argumento.MultiArgumentos;
+import br.com.finalcraft.evernifecore.api.common.commandsender.FCommandSender;
+import br.com.finalcraft.evernifecore.api.common.player.FPlayer;
 import br.com.finalcraft.evernifecore.commands.finalcmd.annotations.Arg;
 import br.com.finalcraft.evernifecore.commands.finalcmd.annotations.FinalCMD;
 import br.com.finalcraft.evernifecore.ecplugin.ECPluginManager;
@@ -8,17 +9,17 @@ import br.com.finalcraft.evernifecore.fancytext.FancyText;
 import br.com.finalcraft.evernifecore.locale.FCLocale;
 import br.com.finalcraft.evernifecore.locale.LocaleMessage;
 import br.com.finalcraft.evernifecore.locale.LocaleType;
-import br.com.finalcraft.evernifecore.pageviwer.PageViewer;
+import br.com.finalcraft.evernifecore.minecraft.util.FCItemUtils;
+import br.com.finalcraft.evernifecore.minecraft.util.McTextMetrics;
+import br.com.finalcraft.evernifecore.pageviewer.CachePolicy;
+import br.com.finalcraft.evernifecore.pageviewer.PageViewer;
 import br.com.finalcraft.evernifecore.util.FCCommandUtil;
-import br.com.finalcraft.evernifecore.util.FCItemUtils;
 import br.com.finalcraft.evernifecore.util.FCTextUtil;
-import br.com.finalcraft.finalforgerestrictor.FinalForgeRestrictor;
-import br.com.finalcraft.finalforgerestrictor.PermissionNodes;
-import br.com.finalcraft.finalforgerestrictor.config.restricteditem.RestrictedItem;
-import br.com.finalcraft.finalforgerestrictor.config.restricteditem.RestrictionType;
-import br.com.finalcraft.finalforgerestrictor.config.settings.FFResSettings;
-import org.bukkit.command.CommandSender;
-import org.bukkit.entity.Player;
+import br.com.finalcraft.finalforgerestrictor.common.PermissionNodes;
+import br.com.finalcraft.finalforgerestrictor.common.restricteditem.RestrictionType;
+import br.com.finalcraft.finalforgerestrictor.minecraft.FinalForgeRestrictorBukkitPlugin;
+import br.com.finalcraft.finalforgerestrictor.minecraft.config.restricteditem.RestrictedItem;
+import br.com.finalcraft.finalforgerestrictor.minecraft.config.settings.FFResSettings;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
@@ -30,8 +31,8 @@ import java.util.stream.Collectors;
 )
 public class CMDForgeRestrict {
 
-    @FCLocale(lang = LocaleType.PT_BR, text = "§4§l ▶ §cEsse item [%item_name%] já está restrito!")
-    @FCLocale(lang = LocaleType.EN_US, text = "§4§l ▶ §cThis item [%item_name%] is already restricted!")
+    @FCLocale(lang = LocaleType.PT_BR, text = "§4§l ▶ §cEsse item [${item_name}] já está restrito!")
+    @FCLocale(lang = LocaleType.EN_US, text = "§4§l ▶ §cThis item [${item_name}] is already restricted!")
     public static LocaleMessage THIS_ITEM_IS_ALREADY_RESTRICTED;
 
     @FCLocale(lang = LocaleType.PT_BR, text = "§4§l ▶ §cSe você quer sobrescrever esse item, [CliqueAqui]!", hover = "Clique aqui para Sobrescrever!")
@@ -46,7 +47,13 @@ public class CMDForgeRestrict {
             },
             permission = PermissionNodes.COMMAND_ADDHAND
     )
-    public void addHand(Player player, ItemStack heldItem, @Arg(name = "<>") RestrictionType restrictionType, @Arg(name = "[Range]") Integer range, MultiArgumentos argumentos) {
+    public void addHand(FPlayer player, ItemStack heldItem,
+                        @Arg("<>") RestrictionType restrictionType,
+                        @Arg("[Range]") Integer range,
+                        @Arg.Flag(value = "--exact", locales = {
+                                @FCLocale(lang = LocaleType.PT_BR, text = "Casa também a durabilidade do item, não só o material"),
+                                @FCLocale(lang = LocaleType.EN_US, text = "Match the item durability too, not only the material"),
+                        }) boolean exact) {
         if (range == null){
             range = restrictionType.getDefaultRange();
         }
@@ -55,15 +62,15 @@ public class CMDForgeRestrict {
 
         if (restrictedItem != null){
             THIS_ITEM_IS_ALREADY_RESTRICTED
-                    .addPlaceholder("%item_name%", restrictedItem.serialize())
+                    .addPlaceholder("item_name", restrictedItem.serialize())
                     .send(player);
 
             Integer finalRange = range;
             RestrictedItem finalRestrictedItem = restrictedItem;
             IF_YOU_WANNA_OVERRIDE_CLICK_HERE
-                    .addAction(FCCommandUtil.dynamicCommand(() -> {
+                    .setClickCommand(FCCommandUtil.dynamicCommand(() -> {
                         FFResSettings.removeRestrictedItem(finalRestrictedItem.getItemStack());
-                        addHand(player, heldItem, restrictionType, finalRange, argumentos);
+                        addHand(player, heldItem, restrictionType, finalRange, exact);
                     }))
                     .send(player);
             return;
@@ -72,7 +79,7 @@ public class CMDForgeRestrict {
         restrictedItem = new RestrictedItem(
                 heldItem,
                 heldItem.getType(),
-                heldItem.getDurability() == 0 && !argumentos.getFlag("-exact").isSet() ? null : heldItem.getDurability(),
+                heldItem.getDurability() == 0 && !exact ? null : heldItem.getDurability(),
                 range,
                 restrictionType
         );
@@ -90,27 +97,29 @@ public class CMDForgeRestrict {
             },
             permission = PermissionNodes.COMMAND_LIST
     )
-    public void list(CommandSender sender, @Arg(name = "<>") RestrictionType restrictionType, @Arg(name = "[Page]", context = "[0:*]") Integer page) {
+    public void list(FCommandSender sender, @Arg("<>") RestrictionType restrictionType, @Arg(value = "[Page]", context = "[0:*]") Integer page) {
         List<RestrictedItem> restrictedItems = FFResSettings.RESTRICTED_ITEMS.values().stream()
                 .filter(restrictedItem -> restrictedItem.getType() == restrictionType)
                 .collect(Collectors.toList());
 
-        PageViewer.targeting(RestrictedItem.class)
-                .withSuplier(() -> restrictedItems)
-                .extracting(RestrictedItem::serialize)
-                .setComparator(null)
-                .setFormatHeader(FCTextUtil.alignCenter(" §a§l[§c§lFinal.§bForgeRestrictor§a§l]§r ", "§e§m-§r") + "\n")
+        PageViewer.of(RestrictedItem.class)
+                .source(() -> restrictedItems)
+                .unlimitedEntries()
+                //no orderBy: the list keeps the order the config file gives it. ${value} would then
+                //answer with the entry itself, so the serialized form is declared explicitly.
+                .addRowPlaceholder("value", RestrictedItem::serialize)
+                .setFormatHeader(FCTextUtil.alignCenter(McTextMetrics.INSTANCE, " §a§l[§c§lFinal.§bForgeRestrictor§a§l]§r ", "§e§m-§r") + "\n")
                 .setFormatLine(
-                        FancyText.of("§7#  %number%:  ")
-                                .append("§c[Remove]").setHoverText("§cClick Here to Remove this Restricted Item!").setRunCommandAction("%remove_item_command%")
-                                .append("§a %value%").setHoverText("%item_localized_name%")
+                        FancyText.of("§7#  ${number}:  ")
+                                .append("§c[Remove]").setHover("§cClick Here to Remove this Restricted Item!").setClickCommand("${remove_item_command}")
+                                .append("§a ${value}").setHover("${item_localized_name}")
                 )
-                .addPlaceholder("%item_localized_name%", restrictedItem -> FCItemUtils.getLocalizedName(restrictedItem.getItemStack()))
-                .addPlaceholder("%remove_item_command%", restrictedItem -> FCCommandUtil.dynamicCommand(() -> {
+                .addRowPlaceholder("item_localized_name", restrictedItem -> FCItemUtils.getLocalizedName(restrictedItem.getItemStack()))
+                .addRowPlaceholder("remove_item_command", restrictedItem -> FCCommandUtil.dynamicCommand(() -> {
                     FFResSettings.removeRestrictedItem(restrictedItem.getItemStack());
                     list(sender, restrictionType, page);//List this page again, recalculating supplier!
                 }))
-                .setCooldown(-1)
+                .cache(CachePolicy.none())
                 .build()
                 .send(page, sender);
     }
@@ -123,9 +132,8 @@ public class CMDForgeRestrict {
             },
             permission = PermissionNodes.COMMAND_RELOAD
     )
-    public void reload(CommandSender sender){
-        ECPluginManager.reloadPlugin(sender, FinalForgeRestrictor.instance);
+    public void reload(FCommandSender sender){
+        ECPluginManager.reloadPlugin(sender, FinalForgeRestrictorBukkitPlugin.get().getPluginData());
     }
 
 }
-

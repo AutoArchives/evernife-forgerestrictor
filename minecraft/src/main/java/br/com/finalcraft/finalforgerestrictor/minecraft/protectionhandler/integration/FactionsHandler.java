@@ -1,23 +1,18 @@
-package br.com.finalcraft.finalforgerestrictor.protectionhandler.integration;
+package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration;
 
 import br.com.finalcraft.evernifecore.cache.CacheableSupplier;
 import br.com.finalcraft.evernifecore.locale.FCLocale;
 import br.com.finalcraft.evernifecore.locale.LocaleMessage;
 import br.com.finalcraft.evernifecore.locale.LocaleType;
-import br.com.finalcraft.evernifecore.logger.ECLogger;
 import br.com.finalcraft.evernifecore.logger.debug.IDebugModule;
-import br.com.finalcraft.evernifecore.minecraft.vector.BlockPos;
-import br.com.finalcraft.evernifecore.minecraft.vector.ChunkPos;
-import br.com.finalcraft.evernifecore.vectors.CuboidSelection;
-import br.com.finalcraft.finalforgerestrictor.FinalForgeRestrictor;
-import br.com.finalcraft.finalforgerestrictor.logging.FFRDebugModule;
-import br.com.finalcraft.finalforgerestrictor.protectionhandler.ProtectionHandler;
+import br.com.finalcraft.evernifecore.math.game.selection.CuboidSelection;
+import br.com.finalcraft.evernifecore.math.game.vector.chunkpos.ChunkPos;
+import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
+import br.com.finalcraft.finalforgerestrictor.minecraft.logging.FFRDebugModule;
+import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.ProtectionHandler;
 import com.massivecraft.factions.*;
 import com.massivecraft.factions.listeners.FactionsBlockListener;
 import com.massivecraft.factions.perms.PermissibleActions;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -29,12 +24,12 @@ import java.util.stream.Collectors;
 
 public class FactionsHandler extends ProtectionHandler {
 
-	public FactionsHandler(ECLogger logger, IDebugModule debugModule) {
-		super(logger, debugModule);
+	public FactionsHandler(IDebugModule debugModule) {
+		super(debugModule);
 	}
 
-	@FCLocale(lang = LocaleType.EN_US, text = "§e§l ▶ §cVocê está muito perto de uma Faction para fazer isso!")
-	@FCLocale(lang = LocaleType.PT_BR, text = "§e§l ▶ §cYou are to close to a faction to do that!!")
+	@FCLocale(lang = LocaleType.PT_BR, text = "§e§l ▶ §cVocê está muito perto de uma Faction para fazer isso!")
+	@FCLocale(lang = LocaleType.EN_US, text = "§e§l ▶ §cYou are to close to a faction to do that!!")
 	private static LocaleMessage YOU_ARE_TOO_CLOSE_TO_A_FACTION;
 
 	private boolean checkIfWorldHasFactionsDisabledOrIfThePlayerCanBuildThere(Player player, Location location) {
@@ -45,7 +40,7 @@ public class FactionsHandler extends ProtectionHandler {
 
 		boolean canBuildDestroyBlock = FactionsBlockListener.playerCanBuildDestroyBlock(player, location, PermissibleActions.BUILD, true);
 
-		FinalForgeRestrictor.getLog().debugModule(FFRDebugModule.FACTIONS, () -> {
+		FFRDebugModule.FACTIONS.debug(() -> {
 			Faction factionAt = Board.getInstance().getFactionAt(new FLocation(location));
 
 			return String.format("Checking canBreakBuild for player %s at location %s, inside faction %s, with result [%s]",
@@ -65,16 +60,6 @@ public class FactionsHandler extends ProtectionHandler {
 	}
 
 	@Override
-	public boolean canAccess(Player player, Location location) {
-		return checkIfWorldHasFactionsDisabledOrIfThePlayerCanBuildThere(player, location);
-	}
-
-	@Override
-	public boolean canUse(Player player, Location location) {
-		return checkIfWorldHasFactionsDisabledOrIfThePlayerCanBuildThere(player, location);
-	}
-	
-	@Override
 	public boolean canOpenContainer(Player player, Block block) {
 		return checkIfWorldHasFactionsDisabledOrIfThePlayerCanBuildThere(player, block.getLocation());
 	}
@@ -93,7 +78,7 @@ public class FactionsHandler extends ProtectionHandler {
 	public boolean canProjectileHit(Player player, Location location) {
 		return this.checkIfWorldHasFactionsDisabledOrIfThePlayerCanBuildThere(player, location);
 	}
-	
+
 	@Override
 	public boolean canUseAoE(Player player, Location location, int range) {
 
@@ -109,14 +94,14 @@ public class FactionsHandler extends ProtectionHandler {
 			Faction faction = factionNearChunk.getFaction();
 
 			if (!faction.hasAccess(fPlayer, PermissibleActions.BUILD, null)) {
-				YOU_ARE_TOO_CLOSE_TO_A_FACTION.send(player);
+				YOU_ARE_TOO_CLOSE_TO_A_FACTION.send(FCBukkitUtil.adapt(player));
 				return false;
 			}
 		}
 
 		return true;
 	}
-	
+
 	@Override
 	public String getName() {
 		return "Factions";
@@ -124,12 +109,16 @@ public class FactionsHandler extends ProtectionHandler {
 
 	private WeakHashMap<AoeCheckingRangePos, CacheableSupplier<List<FactionNearChunk>>> FACTIONS_WORLD_AOE_CACHE = new WeakHashMap<>();
 
-	@Getter
-	@AllArgsConstructor
 	private static class AoeCheckingRangePos {
 		private final String worldName;
 		private final ChunkPos chunkPos;
 		private final int range;
+
+		private AoeCheckingRangePos(String worldName, ChunkPos chunkPos, int range) {
+			this.worldName = worldName;
+			this.chunkPos = chunkPos;
+			this.range = range;
+		}
 
 		@Override
 		public boolean equals(Object o) {
@@ -145,22 +134,39 @@ public class FactionsHandler extends ProtectionHandler {
 		}
 	}
 
-	@Data
 	public static class FactionNearChunk {
 		private final Faction faction;
 		private final FLocation location;
 		private final ChunkPos chunkPos;
+
+		public FactionNearChunk(Faction faction, FLocation location, ChunkPos chunkPos) {
+			this.faction = faction;
+			this.location = location;
+			this.chunkPos = chunkPos;
+		}
+
+		public Faction getFaction() {
+			return faction;
+		}
+
+		public FLocation getLocation() {
+			return location;
+		}
+
+		public ChunkPos getChunkPos() {
+			return chunkPos;
+		}
 	}
 
 	public List<FactionNearChunk> getFactionsNearChunk(Location location, int range) {
 
 		final String worldName = location.getWorld().getName();
 
-		AoeCheckingRangePos aoeCheckingRangePos = new AoeCheckingRangePos(worldName, ChunkPos.from(location), range);
+		AoeCheckingRangePos aoeCheckingRangePos = new AoeCheckingRangePos(worldName, FCBukkitUtil.adaptBlockPos(location).getChunkPos(), range);
 
 		CacheableSupplier<List<FactionNearChunk>> CACHED_SUPPLIER = FACTIONS_WORLD_AOE_CACHE.computeIfAbsent(aoeCheckingRangePos, w -> {
 
-			final Set<ChunkPos> chunksOfSelection = CuboidSelection.of(BlockPos.from(location))
+			final Set<ChunkPos> chunksOfSelection = CuboidSelection.of(FCBukkitUtil.adaptBlockPos(location))
 					.expand(range)
 					.getChunks()
 					.stream()
