@@ -7,11 +7,6 @@ import br.com.finalcraft.everyconfig.config.Config;
 import br.com.finalcraft.finalforgerestrictor.minecraft.command.CMDForgeRestrict;
 import br.com.finalcraft.finalforgerestrictor.minecraft.config.settings.FFResSettings;
 import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.ProtectionPlugins;
-import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration.FactionsHandler;
-import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration.GriefPreventionHandler;
-import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration.GriefPreventionPlusHandler;
-import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration.PlotSquaredHandler;
-import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration.WorldGuardHandler;
 
 public class ConfigManager {
 
@@ -24,16 +19,10 @@ public class ConfigManager {
     public static void initialize(ECPluginData pluginData){
         mainConfig = ConfigFactory.open(pluginData, "config.yml");
 
-        //every @FCLocale holder outside the command tree: a holder nobody names is never mounted, and
-        //its LocaleMessage field stays null, printing [LOCALE_NOT_DEFINED:...] at the player
-        FCLocaleManager.loadLocale(pluginData,
-                CMDForgeRestrict.class,
-                WorldGuardHandler.class,
-                GriefPreventionHandler.class,
-                GriefPreventionPlusHandler.class,
-                FactionsHandler.class,
-                PlotSquaredHandler.class
-        );
+        //a holder nobody names is never mounted, and its LocaleMessage field stays null, printing
+        //[LOCALE_NOT_DEFINED:...] at the player; each protection handler's own locale is loaded
+        //by ProtectionPlugins when that handler is built
+        FCLocaleManager.loadLocale(pluginData, CMDForgeRestrict.class);
 
         FFResSettings.initialize();
         ProtectionPlugins.initialize(pluginData);

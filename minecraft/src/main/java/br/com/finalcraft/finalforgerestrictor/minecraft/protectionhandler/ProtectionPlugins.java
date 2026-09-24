@@ -2,6 +2,8 @@ package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler;
 
 import br.com.finalcraft.evernifecore.EverNifeCore;
 import br.com.finalcraft.evernifecore.ecplugin.ECPluginData;
+import br.com.finalcraft.evernifecore.ecplugin.ECPluginManager;
+import br.com.finalcraft.evernifecore.locale.FCLocaleManager;
 import br.com.finalcraft.finalforgerestrictor.minecraft.FinalForgeRestrictorBukkitPlugin;
 import br.com.finalcraft.finalforgerestrictor.minecraft.config.ConfigManager;
 import br.com.finalcraft.finalforgerestrictor.minecraft.logging.FFRDebugModule;
@@ -64,15 +66,22 @@ public class ProtectionPlugins {
 	}
 
 	/**
-	 * The supplier is what keeps this optional: the JVM only links the handler's third-party types
+	 * Builds and enables the handler when {@code pluginName} is enabled on the server and not turned
+	 * off under {@code ProtectionIntegration} in the config, then loads the handler's
+	 * {@code @FCLocale} messages into the plugin that ships its class - so a handler added by a
+	 * third-party plugin gets its own messages too.
+	 *
+	 * <p>The supplier is what keeps this optional: the JVM only links the handler's third-party types
 	 * when the lambda runs, so a server without the plugin never tries to resolve them - and the
-	 * Throwable catch holds the NoClassDefFoundError of a version that no longer carries them.
+	 * Throwable catch holds the NoClassDefFoundError of a version that no longer carries them.</p>
 	 */
 	public static <H extends ProtectionHandler> @Nullable H addProtectionHandler(String pluginName, Supplier<H> supplier){
 		if (EverNifeCore.getPlatform().isPluginLoaded(pluginName) && ConfigManager.getMainConfig().getOrSetValueIfAbsent("ProtectionIntegration." + pluginName, true)){
 			try {
 				H handler = supplier.get();
 				ALL_ENABLED_HANDLERS.add(handler);
+
+				FCLocaleManager.loadLocale(ECPluginManager.getProvidingPlugin(handler.getClass()), true, handler.getClass());
 
 				FinalForgeRestrictorBukkitPlugin.get().getLog().info(" - ProtectionHandler loaded: " + pluginName);
 
