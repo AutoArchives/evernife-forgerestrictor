@@ -27,6 +27,8 @@ registers cannot be unregistered. `/fres reload` only reloads the config and sta
 - **The bypass permission node is spelled right** (`bypass`, it was `bypasss`).
 - **`/fres addHand` writes only the list it adds to.** It used to write every restricted item into
   that list, which filed items under the wrong restriction.
+- **`/fres list` shows every entry of a list**, not only the first 50; items past the 50th could not
+  be seen or removed.
 - **Six protection messages are filed under their own language**; English and Portuguese were
   swapped.
 - **A reload drops the handlers of protection plugins that are gone**, instead of keeping the ones of

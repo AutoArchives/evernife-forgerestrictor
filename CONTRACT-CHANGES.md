@@ -9,6 +9,7 @@ Status: pending review (the owner replaces it with "approved <date>"). Anything 
 | Message placeholder | `%item_name%` in the "item already restricted" message | `${item_name}` | EverNifeCore 3.x placeholder syntax; a customized `lang_XX.yml` entry must be rewritten |
 | Messages | 6 handler messages (WorldGuard 2, GriefPrevention, GriefPreventionPlus, Factions, PlotSquared) stored the Portuguese text under `EN_US` and the English under `PT_BR` | each text under its own language, bytes unchanged | bug |
 | Locale file | entries under the 2.x layout of `lang_XX.yml` | entries under the EverNifeCore 3.x layout; 2.x entries are not read | core 3.x locale storage |
+| Command output | `/fres list` shows at most 50 entries per list | shows every entry | 2.x cut the list at the PageViewer default; items past 50 could not be seen or removed |
 | Config write | `/fres addHand` wrote every restricted item of every list into the list that grew | writes only that list | bug; lists already mixed by it stay mixed until edited |
 | Main class | `br.com.finalcraft.finalforgerestrictor.FinalForgeRestrictor` (`instance`, `getLog()`) | `br.com.finalcraft.finalforgerestrictor.minecraft.FinalForgeRestrictorBukkitPlugin` (`get()`, `get().getLog()`) | EverNifeCore 3.x bootstrap |
 | API | `br.com.finalcraft.finalforgerestrictor.api.FResAPI` | `br.com.finalcraft.finalforgerestrictor.minecraft.api.FResAPI`, same two `confiscateInventory` methods | Bukkit module package |
