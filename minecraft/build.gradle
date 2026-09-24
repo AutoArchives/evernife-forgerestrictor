@@ -56,7 +56,14 @@ java {
     withJavadocJar()
 }
 
+// The published jar is the shaded one and carries :common, so its sources and javadoc do too.
+tasks.named('sourcesJar', Jar) {
+    from project(':common').sourceSets.main.allJava
+}
+
 javadoc {
+    source project(':common').sourceSets.main.allJava
+    classpath += project(':common').sourceSets.main.compileClasspath
     options.encoding = 'UTF-8'
     options.addStringOption('Xdoclint:none', '-quiet')
 }
