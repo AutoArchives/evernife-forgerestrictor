@@ -6,9 +6,8 @@ plugins {
 // Toolchain / dual-target (modern syntax -> Java 8 bytecode) is configured in the root build.
 
 repositories {
-    // Jars versioned IN the repository (libs/). The seven protection plugins below have no Maven
-    // coordinate we can resolve, so an absolute path to a machine-local folder would silently die
-    // on any other checkout.
+    // Third-party jars kept in libs/ on disk but not committed. The protection plugins below have no
+    // Maven coordinate we can resolve; a fresh checkout needs the jars named below copied in first.
     flatDir { dirs '../libs' }
 }
 

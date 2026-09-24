@@ -35,3 +35,5 @@ hs_err_pid*
 **/eclipse
 **/build
 **/.gradle
+# Third-party jars the build reads through flatDir; kept on disk, never committed
+libs/
