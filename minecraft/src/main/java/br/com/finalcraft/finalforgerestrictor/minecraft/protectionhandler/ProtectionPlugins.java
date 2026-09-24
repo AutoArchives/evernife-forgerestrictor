@@ -1,6 +1,5 @@
 package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler;
 
-import br.com.finalcraft.evernifecore.EverNifeCore;
 import br.com.finalcraft.evernifecore.ecplugin.ECPluginData;
 import br.com.finalcraft.evernifecore.ecplugin.ECPluginManager;
 import br.com.finalcraft.evernifecore.locale.FCLocaleManager;
@@ -8,6 +7,7 @@ import br.com.finalcraft.finalforgerestrictor.minecraft.FinalForgeRestrictorBukk
 import br.com.finalcraft.finalforgerestrictor.minecraft.config.ConfigManager;
 import br.com.finalcraft.finalforgerestrictor.minecraft.logging.FFRDebugModule;
 import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration.*;
+import org.bukkit.Bukkit;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -76,7 +76,7 @@ public class ProtectionPlugins {
 	 * Throwable catch holds the NoClassDefFoundError of a version that no longer carries them.</p>
 	 */
 	public static <H extends ProtectionHandler> @Nullable H addProtectionHandler(String pluginName, Supplier<H> supplier){
-		if (EverNifeCore.getPlatform().isPluginLoaded(pluginName) && ConfigManager.getMainConfig().getOrSetValueIfAbsent("ProtectionIntegration." + pluginName, true)){
+		if (Bukkit.getPluginManager().isPluginEnabled(pluginName) && ConfigManager.getMainConfig().getOrSetValueIfAbsent("ProtectionIntegration." + pluginName, true)){
 			try {
 				H handler = supplier.get();
 				ALL_ENABLED_HANDLERS.add(handler);

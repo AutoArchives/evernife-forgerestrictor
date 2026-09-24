@@ -1,6 +1,5 @@
 package br.com.finalcraft.finalforgerestrictor.minecraft;
 
-import br.com.finalcraft.evernifecore.EverNifeCore;
 import br.com.finalcraft.evernifecore.ecplugin.ECBootstrap;
 import br.com.finalcraft.evernifecore.ecplugin.ECPluginData;
 import br.com.finalcraft.evernifecore.ecplugin.annotations.ECPlugin;
@@ -11,6 +10,7 @@ import br.com.finalcraft.finalforgerestrictor.minecraft.config.ConfigManager;
 import br.com.finalcraft.finalforgerestrictor.minecraft.integration.worldguard.WorldGuardIntegration;
 import br.com.finalcraft.finalforgerestrictor.minecraft.listener.PlayerListener;
 import br.com.finalcraft.finalforgerestrictor.minecraft.logging.FFRDebugModule;
+import org.bukkit.Bukkit;
 
 /**
  * The whole plugin is Bukkit: the domain is the item in a player's hand, the block it reaches and
@@ -59,7 +59,7 @@ public class FinalForgeRestrictorBukkitPlugin extends ECBukkitPlugin {
             getLog().info("Loading Configuration...");
             ConfigManager.initialize(getPluginData());
 
-            if (EverNifeCore.getPlatform().isPluginLoaded("WorldGuard")) {
+            if (Bukkit.getPluginManager().isPluginEnabled("WorldGuard")) {
                 getLog().info("Creating WorldGuard flag: 'fres-ignore'");
                 WorldGuardIntegration.initialize();
             }
