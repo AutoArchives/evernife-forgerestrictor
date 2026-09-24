@@ -17,6 +17,10 @@ import org.bukkit.Bukkit;
  * the seven Bukkit protection plugins that own the ground it reaches into. There is no second entry
  * point, so this class implements the lifecycle hooks directly instead of a shared bootstrap
  * interface, and owns the holder that publishes the running instance.
+ *
+ * <p><b>Requires a server restart</b> to be removed or replaced: the {@code fres-ignore} flag it
+ * registers in WorldGuard cannot be unregistered, so it stays in WorldGuard's registry until the
+ * server stops. {@code /fres reload} only reloads the config and is safe.</p>
  */
 @ECPlugin(
         bstatsID = "17169"
