@@ -53,6 +53,24 @@ public abstract class ProtectionHandler {
 	public abstract boolean canBuild(Player player, Location location);
 
 	/**
+	 * Returns whether or not the player has the permission to
+	 * access to levers, buttons, etc. at the specified target location.
+	 * @param	player		the player to check for access permission
+	 * @param	location	the location to check for access permission
+	 * @return				whether or not the player has access permission at the target location
+	 * */
+	public abstract boolean canAccess(Player player, Location location);
+
+	/**
+	 * Returns whether or not the player has the permission to use the
+	 * item in hand at the specified target location.
+	 * @param	player		the player to check for use permission
+	 * @param	location	the location to check for use permission
+	 * @return				whether or not the player has use permission at the target location
+	 * */
+	public abstract boolean canUse(Player player, Location location);
+
+	/**
 	 * Returns whether or not the player has the permission to open the
 	 * specified block container (chests, furnaces, etc.).
 	 * @param	player		the player to check for open container permission

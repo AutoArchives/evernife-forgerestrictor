@@ -60,6 +60,16 @@ public class FactionsHandler extends ProtectionHandler {
 	}
 
 	@Override
+	public boolean canAccess(Player player, Location location) {
+		return checkIfWorldHasFactionsDisabledOrIfThePlayerCanBuildThere(player, location);
+	}
+
+	@Override
+	public boolean canUse(Player player, Location location) {
+		return checkIfWorldHasFactionsDisabledOrIfThePlayerCanBuildThere(player, location);
+	}
+
+	@Override
 	public boolean canOpenContainer(Player player, Block block) {
 		return checkIfWorldHasFactionsDisabledOrIfThePlayerCanBuildThere(player, block.getLocation());
 	}

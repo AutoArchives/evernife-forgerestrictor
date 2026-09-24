@@ -33,6 +33,16 @@ public class SuperiorSkyBlockHandler extends ProtectionHandler {
 	}
 
 	@Override
+	public boolean canAccess(Player player, Location location) {
+		return canInteract(player, location);
+	}
+
+	@Override
+	public boolean canUse(Player player, Location location) {
+		return canInteract(player, location);
+	}
+
+	@Override
 	public boolean canOpenContainer(Player player, Block block) {
 		return hasNoIslandOrHasPermission(player, block.getLocation(), IslandPrivileges.CHEST_ACCESS);
 	}

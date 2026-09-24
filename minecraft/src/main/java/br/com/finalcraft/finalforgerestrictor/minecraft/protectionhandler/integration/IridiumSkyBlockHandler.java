@@ -38,6 +38,16 @@ public class IridiumSkyBlockHandler extends ProtectionHandler {
 	}
 
 	@Override
+	public boolean canAccess(Player player, Location location) {
+		return canBuild(player, location);
+	}
+
+	@Override
+	public boolean canUse(Player player, Location location) {
+		return canBuild(player, location);
+	}
+
+	@Override
 	public boolean canOpenContainer(Player player, Block block) {
 		Island island = IridiumSkyblockAPI.getInstance().getIslandViaLocation(block.getLocation()).orElse(null);
 

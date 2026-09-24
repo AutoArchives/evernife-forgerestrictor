@@ -45,6 +45,16 @@ public class WorldGuardHandler extends ProtectionHandler {
 	}
 
 	@Override
+	public boolean canAccess(Player player, Location location) {
+		return this.check(player, location, WGFlags.USE);
+	}
+
+	@Override
+	public boolean canUse(Player player, Location location) {
+		return this.check(player, location, WGFlags.BUILD);
+	}
+
+	@Override
 	public boolean canOpenContainer(Player player, Block block) {
 		return this.check(player, block.getLocation(), WGFlags.CHEST_ACCESS);
 	}

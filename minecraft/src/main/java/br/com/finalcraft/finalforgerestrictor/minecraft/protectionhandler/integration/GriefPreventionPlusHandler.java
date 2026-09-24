@@ -50,6 +50,28 @@ public class GriefPreventionPlusHandler extends ProtectionHandler {
 	}
 
 	@Override
+	public boolean canAccess(Player player, Location location) {
+		Claim claim = GriefPreventionPlus.getInstance().getDataStore().getClaimAt(location, false);
+		if (claim == null) {
+			return true;
+		}
+
+		String reason = claim.canAccess(player);
+
+		if (reason == null) {
+			return true;
+		}
+
+		player.sendMessage(reason);
+		return false;
+	}
+
+	@Override
+	public boolean canUse(Player player, Location location) {
+		return this.canBuild(player, location);
+	}
+
+	@Override
 	public boolean canOpenContainer(Player player, Block block) {
 		Claim claim = GriefPreventionPlus.getInstance().getDataStore().getClaimAt(block.getLocation(), false);
 		if (claim == null) {

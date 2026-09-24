@@ -70,6 +70,16 @@ public class PlotSquaredHandler extends ProtectionHandler {
 	}
 
 	@Override
+	public boolean canAccess(Player player, Location location) {
+		return canBuild(player, location);
+	}
+
+	@Override
+	public boolean canUse(Player player, Location location) {
+		return canBuild(player, location);
+	}
+
+	@Override
 	public boolean canOpenContainer(Player player, Block block) {
 		return canBuild(player, block.getLocation());
 	}
