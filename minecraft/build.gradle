@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.shadow)
+    id 'maven-publish'
 }
 
 // Toolchain / dual-target (modern syntax -> Java 8 bytecode) is configured in the root build.
@@ -49,4 +50,35 @@ processResources {
     filesMatching('plugin.yml') {
         expand version: project.version
     }
+}
+
+java {
+    withSourcesJar()
+    withJavadocJar()
+}
+
+javadoc {
+    options.encoding = 'UTF-8'
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+// FResAPI and the ProtectionHandler contract live in this module, so this is the artifact another
+// plugin compiles against (compileOnly: the server provides the plugin at runtime).
+publishing {
+    publications {
+        minecraft(MavenPublication) {
+            artifactId = 'finalforgerestrictor-minecraft'
+            from components.java
+            pom.withXml {
+                // The published jar is the shaded one: it already carries :common.
+                asNode().dependencies.'*'.each { it.parent().remove(it) }
+            }
+        }
+    }
+}
+
+// The TargetJvmVersion=25 attribute in the Gradle Module Metadata would make a Java 8 consumer
+// refuse this Java 8 bytecode artifact.
+tasks.withType(GenerateModuleMetadata).configureEach {
+    enabled = false
 }
