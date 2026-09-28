@@ -15,6 +15,11 @@ registers cannot be unregistered. `/fres reload` only reloads the config and sta
 **Delete `plugins/FinalForgeRestrictor/localization/lang_XX.yml`** before the first start and let the
 plugin write it again: a placeholder and the language of six messages changed.
 
+**Two `config.yml` keys follow the plugin names**: `ProtectionIntegration.IridiumSkyBlock` is now
+`ProtectionIntegration.IridiumSkyblock` and `ProtectionIntegration.SuperiorSkyBlock` is now
+`ProtectionIntegration.SuperiorSkyblock2`. An old key stays in the file and is no longer read; if you
+had set it to `false`, set the new key to `false`.
+
 ### Changed
 
 - **The bypass permission is `finalforgerestrictor.bypass`**, and the `/fres addHand` flag is declared
@@ -39,6 +44,12 @@ plugin write it again: a placeholder and the language of six messages changed.
   range: the flag no longer takes the range's place.
 - **`/fres list` shows every entry of a list**, not only the first 50; items past the 50th could not
   be seen or removed.
+- **IridiumSkyblock and SuperiorSkyblock2 get their protection handler.** The plugin looked them up
+  as `IridiumSkyBlock` and `SuperiorSkyBlock`, which a case-sensitive plugin lookup (Spigot's) never
+  finds, so neither handler loaded.
+- **A confiscated inventory comes back even if the plugin is disabled before the restore runs.** The
+  restore was cancelled with the plugin and the items were lost without a log line; an offline player's
+  items are now logged.
 - **Six protection messages are filed under their own language**; English and Portuguese were
   swapped.
 
