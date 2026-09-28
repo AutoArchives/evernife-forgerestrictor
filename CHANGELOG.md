@@ -22,6 +22,9 @@ plugin write it again: a placeholder and the language of six messages changed.
 - **Commands follow the EverNifeCore 3.x command engine**: an unknown `-x` token, an out-of-range number,
   an unknown subcommand and the console running `/fres addHand` get the core's answers - see
   CONTRACT-CHANGES.md.
+- **`/fres list` pages and the `/fres reload` answer come from EverNifeCore 3.x**: a rule above
+  the header, a "Nothing to show here..." line for an empty list, the page bar in the reader's language,
+  and the reload message sent to the console too - see CONTRACT-CHANGES.md.
 - **Every class moved under `common` or `minecraft`**, the main class is
   `FinalForgeRestrictorBukkitPlugin`, and a `ProtectionHandler` no longer takes a logger - see
   CONTRACT-CHANGES.md for the full list, `FResAPI` included.

@@ -16,6 +16,8 @@ shortened to `2.x/`) or the EverNifeCore 2.0.4.4 command engine it ran on.
 | Command message | unknown subcommand (`/fres foo`): "Parameters error, please use /fres help" (2.0.4.4 `FCDefaultExecutor`) | "Unknown subcommand [foo]! Available: ..." listing the subcommands the sender may use | EverNifeCore 3.x command engine |
 | Command message | an exception inside a subcommand was rethrown, so the server printed its own generic error to the sender | the sender gets "Something went wrong running this command - it has been reported to the server log." and the stack trace goes to the log | EverNifeCore 3.x command engine |
 | Command output | `/fres list` shows at most 50 entries per list (2.0.4.4 `PageViewer` `lineEnd = 50`; 2.x never set it) | shows every entry | items past the 50th could not be seen or removed |
+| Command output | `/fres list` drawn by the 2.0.4.4 page viewer: the plugin's header replaced the default rule; an empty list showed the header and the bar `Page [1/0]`; a blank line came before the bar, the bar always read `Page [x/y]` (full localization is off by default) and its arrows ran a one-off command (2.0.4.4 `PageViewer.java:119-121,217-259`) | drawn by the EverNifeCore 3.x page viewer: a green rule line above the plugin's header, an empty list answers "Nothing to show here..." with no bar, the bar follows the reader's language (`Página [x/y]` in PT_BR) with no blank line before it, and its arrows run `/ecpage <session> <page>` (the session lives ten minutes, renewed on every click) | EverNifeCore 3.x page viewer theme and navigation |
+| Command message | `/fres reload`: only a player got "The plugin [FinalForgeRestrictor] has been reloaded!", with a level-up sound; the console saw only the log line (2.0.4.4 `ECPluginManager.java:68-72`) | every sender gets the message, the console included, and no sound plays | EverNifeCore 3.x `ECPluginManager.reloadPlugin` |
 | Config write | `/fres addHand` wrote every restricted item of every list into the list that grew (`2.x/config/settings/FFResSettings.java:156-162`) | writes only that list | bug; lists already mixed by it stay mixed until edited |
 | Message placeholder | `%item_name%` in `CMDForgeRestrict.THIS_ITEM_IS_ALREADY_RESTRICTED` (`2.x/command/CMDForgeRestrict.java:33-34`) | `${item_name}` | EverNifeCore 3.x placeholder syntax |
 | Messages | 6 handler messages (WorldGuard 2, GriefPrevention, GriefPreventionPlus, Factions, PlotSquared) stored the Portuguese text under `EN_US` and the English under `PT_BR` | each text under its own language, bytes unchanged | bug |
@@ -49,7 +51,7 @@ with their defaults, the item format in the lists and the `config.yml` path, the
 when Bukkit reports it enabled (asked through EverNifeCore's platform, which delegates to
 `PluginManager.isPluginEnabled`), a handler's `@FCLocale` messages loaded into the plugin that ships it,
 the confiscation (sync, restored after `confiscateTicks` ticks), the locale keys (the same 8
-`<Class>.<FIELD>` pairs), the text of every message, the core's "holding an item" and reload messages, and
+`<Class>.<FIELD>` pairs), the text of every message, the core's "holding an item" message and the text of its reload message, and
 every console line the plugin prints itself (`Registering Commands...`, `Loading Configuration...`,
 `Initializing ProtectionHandlers...`, ` - ProtectionHandler loaded: <plugin>`,
 `[<list>] Loaded <n> restricted item(s)!` and the warnings). No placeholders and no events, before or after.
