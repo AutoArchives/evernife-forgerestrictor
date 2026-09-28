@@ -13,6 +13,9 @@ import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.Protec
 import com.massivecraft.factions.*;
 import com.massivecraft.factions.listeners.FactionsBlockListener;
 import com.massivecraft.factions.perms.PermissibleActions;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.Getter;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
@@ -119,16 +122,12 @@ public class FactionsHandler extends ProtectionHandler {
 
 	private WeakHashMap<AoeCheckingRangePos, CacheableSupplier<List<FactionNearChunk>>> FACTIONS_WORLD_AOE_CACHE = new WeakHashMap<>();
 
+	@Getter
+	@AllArgsConstructor
 	private static class AoeCheckingRangePos {
 		private final String worldName;
 		private final ChunkPos chunkPos;
 		private final int range;
-
-		private AoeCheckingRangePos(String worldName, ChunkPos chunkPos, int range) {
-			this.worldName = worldName;
-			this.chunkPos = chunkPos;
-			this.range = range;
-		}
 
 		@Override
 		public boolean equals(Object o) {
@@ -144,28 +143,11 @@ public class FactionsHandler extends ProtectionHandler {
 		}
 	}
 
+	@Data
 	public static class FactionNearChunk {
 		private final Faction faction;
 		private final FLocation location;
 		private final ChunkPos chunkPos;
-
-		public FactionNearChunk(Faction faction, FLocation location, ChunkPos chunkPos) {
-			this.faction = faction;
-			this.location = location;
-			this.chunkPos = chunkPos;
-		}
-
-		public Faction getFaction() {
-			return faction;
-		}
-
-		public FLocation getLocation() {
-			return location;
-		}
-
-		public ChunkPos getChunkPos() {
-			return chunkPos;
-		}
 	}
 
 	public List<FactionNearChunk> getFactionsNearChunk(Location location, int range) {
