@@ -11,8 +11,15 @@ repositories {
     flatDir { dirs '../libs' }
 }
 
+def common = findProject(':common')
+configurations.create('commonJavadoc') {
+    canBeConsumed = false
+    attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_API)) }
+}
+
 dependencies {
     implementation project(':common')
+    if (common) commonJavadoc project(path: ':common', configuration: 'javadocClasspathElements')
 
     // Provided at runtime by the server (the EverNifeCore plugin). The minecraft artifact is a
     // shaded fat jar that already carries the common API, so no separate evernifecore-common here.
@@ -51,40 +58,35 @@ processResources {
     }
 }
 
-java {
-    withSourcesJar()
-    withJavadocJar()
-}
-
 // The published jar is the shaded one and carries :common, so its sources and javadoc do too.
-tasks.named('sourcesJar', Jar) {
-    from project(':common').sourceSets.main.allJava
+tasks.register('sourcesJar', Jar) {
+    archiveClassifier.set('sources')
+    from sourceSets.main.allJava
+    if (common) from common.sourceSets.main.allJava
 }
 
 javadoc {
-    source project(':common').sourceSets.main.allJava
-    classpath += project(':common').sourceSets.main.compileClasspath
+    if (common) source common.sourceSets.main.allJava
+    classpath += configurations.commonJavadoc
     options.encoding = 'UTF-8'
     options.addStringOption('Xdoclint:none', '-quiet')
 }
 
+tasks.register('javadocJar', Jar) {
+    archiveClassifier.set('javadoc')
+    from tasks.named('javadoc')
+}
+
 // FResAPI and the ProtectionHandler contract live in this module, so this is the artifact another
-// plugin compiles against (compileOnly: the server provides the plugin at runtime).
+// plugin compiles against (compileOnly: the server provides the plugin at runtime). Published as
+// plain artifacts, so the POM carries no dependencies and no Gradle module metadata is written.
 publishing {
     publications {
         minecraft(MavenPublication) {
             artifactId = 'finalforgerestrictor-minecraft'
-            from components.java
-            pom.withXml {
-                // The published jar is the shaded one: it already carries :common.
-                asNode().dependencies.'*'.each { it.parent().remove(it) }
-            }
+            artifact tasks.named('shadowJar')
+            artifact tasks.named('sourcesJar')
+            artifact tasks.named('javadocJar')
         }
     }
-}
-
-// The TargetJvmVersion=25 attribute in the Gradle Module Metadata would make a Java 8 consumer
-// refuse this Java 8 bytecode artifact.
-tasks.withType(GenerateModuleMetadata).configureEach {
-    enabled = false
 }

@@ -13,3 +13,9 @@ dependencies {
     // EverNifeCore plugin/core.
     compileOnly 'br.com.finalcraft:evernifecore-common-relocated:3.0.1'
 }
+
+// What this module compiles against, for the javadoc of a sibling that publishes these sources.
+configurations.consumable('javadocClasspathElements') {
+    extendsFrom configurations.compileOnly, configurations.implementation
+    attributes { attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category, 'javadoc-classpath')) }
+}
