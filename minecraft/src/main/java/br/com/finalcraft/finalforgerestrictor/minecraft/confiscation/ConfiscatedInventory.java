@@ -1,5 +1,7 @@
 package br.com.finalcraft.finalforgerestrictor.minecraft.confiscation;
 
+import br.com.finalcraft.evernifecore.EverNifeCore;
+import br.com.finalcraft.evernifecore.logger.ECLogger;
 import br.com.finalcraft.evernifecore.minecraft.util.FCItemUtils;
 import br.com.finalcraft.finalforgerestrictor.minecraft.FinalForgeRestrictorBukkitPlugin;
 import org.bukkit.Material;
@@ -25,7 +27,10 @@ public class ConfiscatedInventory {
 				this.player.getInventory().setContents(this.confiscatedItems);
 				this.hasBeenRestored = true;
 			} else {
-				FinalForgeRestrictorBukkitPlugin.get().getLog().warning("Couldn't restore " + this.player.getName() + "'s confiscated inventory, content: " + this.inventoryContent());
+				FinalForgeRestrictorBukkitPlugin plugin = FinalForgeRestrictorBukkitPlugin.get();
+				//the restore is scheduled on the core, so it can run after this plugin shut down
+				ECLogger log = plugin != null ? plugin.getLog() : EverNifeCore.getLog();
+				log.warning("Couldn't restore " + this.player.getName() + "'s confiscated inventory, content: " + this.inventoryContent());
 			}
 		}
 	}
