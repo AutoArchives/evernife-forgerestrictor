@@ -41,8 +41,6 @@ plugin write it again: a placeholder and the language of six messages changed.
   be seen or removed.
 - **Six protection messages are filed under their own language**; English and Portuguese were
   swapped.
-- **A reload drops the handlers of protection plugins that are gone**, instead of keeping the ones of
-  the previous run.
 
 ### Added
 
