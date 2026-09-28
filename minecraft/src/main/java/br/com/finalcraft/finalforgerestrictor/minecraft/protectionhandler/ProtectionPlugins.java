@@ -34,8 +34,8 @@ public class ProtectionPlugins {
 		GriefPrevention 	= addProtectionHandler("GriefPrevention", () -> new GriefPreventionHandler(FFRDebugModule.GRIEF_PREVENTION));
 		WorldGuard 			= addProtectionHandler("WorldGuard", () -> new WorldGuardHandler(FFRDebugModule.WORLD_GUARD));
 		PlotSquared 		= addProtectionHandler("PlotSquared", () -> new PlotSquaredHandler(FFRDebugModule.PLOT_SQUARED));
-		IridiumSkyBlock 	= addProtectionHandler("IridiumSkyBlock", () -> new IridiumSkyBlockHandler(FFRDebugModule.IRIDIUM_SKY_BLOCK));
-		SuperiorSkyBlock 	= addProtectionHandler("SuperiorSkyBlock", () -> new SuperiorSkyBlockHandler(FFRDebugModule.SUPERIOR_SKY_BLOCK));
+		IridiumSkyBlock 	= addProtectionHandler("IridiumSkyblock", () -> new IridiumSkyBlockHandler(FFRDebugModule.IRIDIUM_SKY_BLOCK));
+		SuperiorSkyBlock 	= addProtectionHandler("SuperiorSkyblock2", () -> new SuperiorSkyBlockHandler(FFRDebugModule.SUPERIOR_SKY_BLOCK));
 		Factions 			= addProtectionHandler("Factions", () -> new FactionsHandler(FFRDebugModule.FACTIONS));
 
 		ConfigManager.getMainConfig().setComment("ProtectionIntegration", "List of plugins FinalForgeRestrictor will look up to enchance protection!");
