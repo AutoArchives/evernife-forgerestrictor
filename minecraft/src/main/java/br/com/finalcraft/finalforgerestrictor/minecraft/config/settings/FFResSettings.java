@@ -14,6 +14,7 @@ import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 
 import javax.annotation.Nullable;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -114,7 +115,10 @@ public class FFResSettings {
 				FFRDebugModule.ITEM_REGISTRATION.debug("({}) Adding restricted item: [{}]", type.getKey(), newRestrictedItem.serialize());
 				RESTRICTED_ITEMS.put(newRestrictedItem.getMaterial(), newRestrictedItem);
 			}catch (Exception e){
-				FinalForgeRestrictorBukkitPlugin.get().getLog().warning("Failed to load RestrictedItem from: " + section);
+				//spelled out: this ConfigSection has no toString, and the line must still name the file and the list
+				File file = section.getConfig().getFile();
+				String where = "ConfigSection{configFile=" + (file == null ? null : file.getAbsolutePath()) + ", path='" + section.getPath() + "'}";
+				FinalForgeRestrictorBukkitPlugin.get().getLog().warning("Failed to load RestrictedItem from: {}", where);
 				FinalForgeRestrictorBukkitPlugin.get().getLog().warning("Line [" + line + "]  -->   " + serializedItemWithRange);
 				e.printStackTrace();
 			}
