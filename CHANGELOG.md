@@ -12,21 +12,28 @@ plugin is the `minecraft` module. Contract changes are listed in [CONTRACT-CHANG
 **Requires a server restart** to remove or replace the plugin: the `fres-ignore` WorldGuard flag it
 registers cannot be unregistered. `/fres reload` only reloads the config and stays safe.
 
+**Delete `plugins/FinalForgeRestrictor/localization/lang_XX.yml`** before the first start and let the
+plugin write it again: a placeholder and the language of six messages changed.
+
 ### Changed
 
-- **The `-exact` flag of `/fres addHand` is now `--exact`**, and the bypass permission is
-  `finalforgerestrictor.bypass` - see CONTRACT-CHANGES.md.
+- **The bypass permission is `finalforgerestrictor.bypass`**, and the `/fres addHand` flag is declared
+  as `--exact` (`-exact` keeps working) - see CONTRACT-CHANGES.md.
+- **Commands follow the EverNifeCore 3.x command engine**: an unknown `-x` token, an out-of-range number,
+  an unknown subcommand and the console running `/fres addHand` get the core's answers - see
+  CONTRACT-CHANGES.md.
 - **Every class moved under `common` or `minecraft`**, the main class is
   `FinalForgeRestrictorBukkitPlugin`, and a `ProtectionHandler` no longer takes a logger - see
   CONTRACT-CHANGES.md for the full list, `FResAPI` included.
-- **The messages use `${name}` placeholders** and the EverNifeCore 3.x locale layout; customized
-  `lang_XX.yml` entries must be carried over by hand.
+- **The messages use `${name}` placeholders.**
 
 ### Fixed
 
 - **The bypass permission node is spelled right** (`bypass`, it was `bypasss`).
 - **`/fres addHand` writes only the list it adds to.** It used to write every restricted item into
   that list, which filed items under the wrong restriction.
+- **`/fres addHand <type> -exact <range>` keeps the range** instead of falling back to the default
+  range: the flag no longer takes the range's place.
 - **`/fres list` shows every entry of a list**, not only the first 50; items past the 50th could not
   be seen or removed.
 - **Six protection messages are filed under their own language**; English and Portuguese were
@@ -44,4 +51,3 @@ registers cannot be unregistered. `/fres reload` only reloads the config and sta
 ### Removed
 
 - **`FResPlayerData`**, a player-data section that stored nothing.
-- **Lombok** from the build.
