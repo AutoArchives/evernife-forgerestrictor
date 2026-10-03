@@ -15,7 +15,7 @@ public class ConfiscationManager {
     private static HashMap<UUID, ConfiscatedInventory> confiscated = new HashMap<>();
 
     public static void confiscateInventory(Player player) {
-        confiscateInventory(player, FFResSettings.confiscateTicks);
+        confiscateInventory(player, FFResSettings.get().getSettings().getConfiscateTicks());
     }
 
     public static void confiscateInventory(Player player, int ticks) {

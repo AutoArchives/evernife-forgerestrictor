@@ -53,7 +53,7 @@ public class PlayerListener implements ECListener {
 			return;
 		}
 
-		if (FFResSettings.ignoreFakePlayers && FCBukkitUtil.isFakePlayer(player)){
+		if (FFResSettings.get().getSettings().isIgnoreFakePlayers() && FCBukkitUtil.isFakePlayer(player)){
 			return;
 		}
 
@@ -89,7 +89,7 @@ public class PlayerListener implements ECListener {
 		final Player player = event.getPlayer();
 		Block block = event.getClickedBlock();
 
-		if (FFResSettings.ignoreFakePlayers && FCBukkitUtil.isFakePlayer(player)){
+		if (FFResSettings.get().getSettings().isIgnoreFakePlayers() && FCBukkitUtil.isFakePlayer(player)){
 			return;
 		}
 
@@ -106,7 +106,7 @@ public class PlayerListener implements ECListener {
 				? event.getItem()
 				: FCBukkitUtil.getPlayersHeldItem(player);
 
-		if (FFResSettings.ignoreVanillaToVanillaInteractions == true){
+		if (FFResSettings.get().getSettings().isIgnoreVanillaToVanillaInteractions()){
 			// if not holding anything, just ignore
 			if (heldItem == null || heldItem.getType() == Material.AIR){
 				return;
@@ -194,7 +194,7 @@ public class PlayerListener implements ECListener {
 		if (event.getDamager().getType() == EntityType.PLAYER) {
 			final Player damager = (Player) event.getDamager();
 
-			if (FFResSettings.ignoreFakePlayers && FCBukkitUtil.isFakePlayer(damager)){
+			if (FFResSettings.get().getSettings().isIgnoreFakePlayers() && FCBukkitUtil.isFakePlayer(damager)){
 				return;
 			}
 
@@ -223,7 +223,7 @@ public class PlayerListener implements ECListener {
 	public void onBlockPlace(BlockPlaceEvent event) {
 		final Player player = event.getPlayer();
 
-		if (FFResSettings.ignoreFakePlayers && FCBukkitUtil.isFakePlayer(player)){
+		if (FFResSettings.get().getSettings().isIgnoreFakePlayers() && FCBukkitUtil.isFakePlayer(player)){
 			return;
 		}
 

@@ -1,0 +1,27 @@
+Settings:
+  # How much time will the player's inventory be confiscated!
+  confiscateTicks: 40
+  # Should FakePlayers be ignored on the cancel-event system?
+  ignoreFakePlayers: false
+  # Should Vanilla to Vanilla interactions be ignored on the cancel-event system?
+  # Usually normal protections plugins already handle these cases so we disable
+  # these checks to improve performance!
+  #
+  # But in some cases, some servers-core might behave differently and you might
+  # want to enable this extra protection!
+  ignoreVanillaToVanillaInteractions: false
+  # Worlds this plugin will protected! The '*' means all Worlds!
+  worlds:
+    - world
+    - DIM-1
+RestrictedItems:
+  # Items and Blocks that this plugin will ignore!
+  Whitelist:
+    - CHEST
+  Ranged:
+    - 30 | BOW
+  AoE:
+    - 10 | DIAMOND_PICKAXE:5
+# List of plugins FinalForgeRestrictor will look up to enchance protection!
+ProtectionIntegration:
+  WorldGuard: false

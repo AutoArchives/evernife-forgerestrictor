@@ -35,6 +35,18 @@ dependencies {
     compileOnly name: 'SuperiorSkyblock2-2024.1'         // SuperiorSkyblockAPI/IslandPrivileges
     compileOnly name: 'FactionsUUID'                     // Board/FLocation/Faction/PermissibleActions
     compileOnly name: 'plotsquared-bukkit-7.5.12-smaller' // PlotSquared/Plot/PlotArea
+
+    // EverNifeCore's published test engine (JUnit 5, evernifecore-common, the @ECoreTest extension).
+    // The settings class names Bukkit types and Guava in its signatures, so the plain API goes on the
+    // test classpath too; no test starts a server.
+    testImplementation platform('org.junit:junit-bom:5.10.0')
+    testImplementation 'br.com.finalcraft:evernifecore-common-tests:3.0.1'
+    testImplementation 'org.spigotmc:spigot-api:26.2-R0.1-SNAPSHOT'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
 }
 
 shadowJar {

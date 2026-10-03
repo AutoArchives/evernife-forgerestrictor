@@ -1,5 +1,9 @@
 package br.com.finalcraft.finalforgerestrictor.minecraft.config.settings;
 
+import br.com.finalcraft.everyconfig.annotation.Comment;
+import br.com.finalcraft.everyconfig.annotation.Key;
+import br.com.finalcraft.everyconfig.annotation.PostLoad;
+import br.com.finalcraft.everyconfig.config.Config;
 import br.com.finalcraft.everyconfig.config.section.ConfigSection;
 import br.com.finalcraft.finalforgerestrictor.common.restricteditem.RestrictionType;
 import br.com.finalcraft.finalforgerestrictor.minecraft.FinalForgeRestrictorBukkitPlugin;
@@ -8,6 +12,10 @@ import br.com.finalcraft.finalforgerestrictor.minecraft.config.restricteditem.Re
 import br.com.finalcraft.finalforgerestrictor.minecraft.logging.FFRDebugModule;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
+import lombok.AccessLevel;
+import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -18,53 +26,80 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * The {@code Settings} block of config.yml, bound as a bean and reachable through {@link #get()}, plus
+ * the restricted-item registry. The {@code RestrictedItems} lists stay outside the bean and are read
+ * key by key, because {@code /fres addHand} and {@code /fres list} rewrite them at runtime.
+ */
+@Getter
+@Setter
 public class FFResSettings {
 
-	public static Multimap<Material, RestrictedItem> RESTRICTED_ITEMS = HashMultimap.create();
-	private static HashSet<String> ENABLED_WORLDS = new HashSet<>();
+	private static FFResSettings INSTANCE;
 
-	public static int confiscateTicks;
-	public static boolean ignoreFakePlayers = true;
-	public static boolean ignoreVanillaToVanillaInteractions = true;
-	private static boolean allWorlds = true;
+	public static FFResSettings get() {
+		return INSTANCE;
+	}
+
+	public static Multimap<Material, RestrictedItem> RESTRICTED_ITEMS = HashMultimap.create();
+
+	@Key("Settings")
+	private Settings settings = new Settings();
+
+	@Data
+	public static class Settings {
+
+		@Comment("How much time will the player's inventory be confiscated!")
+		private int confiscateTicks = 3;
+
+		@Comment("Should FakePlayers be ignored on the cancel-event system?")
+		private boolean ignoreFakePlayers = true;
+
+		@Comment({"Should Vanilla to Vanilla interactions be ignored on the cancel-event system?",
+				"Usually normal protections plugins already handle these cases so we disable",
+				"these checks to improve performance!",
+				"",
+				"But in some cases, some servers-core might behave differently and you might",
+				"want to enable this extra protection!"})
+		private boolean ignoreVanillaToVanillaInteractions = true;
+
+		@Comment("Worlds this plugin will protected! The '*' means all Worlds!")
+		private List<String> worlds = new ArrayList<>(Arrays.asList("*"));
+
+		// Derived: no getter/setter, because the binder writes back every bean property a getter exposes.
+		@Getter(AccessLevel.NONE)
+		@Setter(AccessLevel.NONE)
+		private transient Set<String> enabledWorlds = new HashSet<>();
+
+		@Getter(AccessLevel.NONE)
+		@Setter(AccessLevel.NONE)
+		private transient boolean allWorlds = true;
+
+		@PostLoad
+		private void indexWorlds() {
+			enabledWorlds = new HashSet<>(worlds);
+			allWorlds = enabledWorlds.contains("*");
+		}
+
+		/** Whether the world named {@code worldName} is protected: listed in {@code worlds}, or every world through {@code *}. */
+		public boolean isWorldEnabled(String worldName) {
+			return allWorlds || enabledWorlds.contains(worldName);
+		}
+	}
+
+	/** Binds the {@code Settings} block onto a fresh defaults instance and publishes it as {@link #get()}; seeding stays in memory. */
+	static void load(Config config) {
+		INSTANCE = config.getOrMergeValue("", new FFResSettings());
+	}
 
 	public static void initialize() {
 		RESTRICTED_ITEMS.clear();
 
-		confiscateTicks = ConfigManager.getMainConfig().getOrSetValueIfAbsent(
-				"Settings.confiscateTicks",
-				3,
-				"How much time will the player's inventory be confiscated!"
-		);
-
-		ignoreFakePlayers = ConfigManager.getMainConfig().getOrSetValueIfAbsent(
-				"Settings.ignoreFakePlayers",
-				true,
-				"Should FakePlayers be ignored on the cancel-event system?"
-		);
-
-		ignoreVanillaToVanillaInteractions = ConfigManager.getMainConfig().getOrSetValueIfAbsent(
-				"Settings.ignoreVanillaToVanillaInteractions",
-				true,
-				"Should Vanilla to Vanilla interactions be ignored on the cancel-event system?" +
-						"\nUsually normal protections plugins already handle these cases so we disable" +
-						"\nthese checks to improve performance!" +
-						"\n" +
-						"\nBut in some cases, some servers-core might behave differently and you might" +
-						"\nwant to enable this extra protection!"
-		);
-
-		ENABLED_WORLDS = new HashSet<>(
-				ConfigManager.getMainConfig().getOrSetValueIfAbsent(
-						"Settings.worlds",
-						Arrays.asList("*"),
-						"Worlds this plugin will protected! The '*' means all Worlds!"
-				)
-		);
-		allWorlds = ENABLED_WORLDS.contains("*");
-
+		load(ConfigManager.getMainConfig());
 
 		loadRestrictedItems(
 				RestrictionType.WHITELIST,
@@ -90,10 +125,7 @@ public class FFResSettings {
 			FinalForgeRestrictorBukkitPlugin.get().getLog().info("[{}] Loaded {} restricted item(s)!", type.getKey(), count);
 		}
 
-		if (ConfigManager.getMainConfig().hasNewSeededDefaults()){
-			ConfigManager.getMainConfig().save();
-			ConfigManager.getMainConfig().clearNewSeededDefaults();
-		}
+		ConfigManager.getMainConfig().saveIfNewSeededDefaults();
 	}
 
 	private static void loadRestrictedItems(RestrictionType type, String comment){
@@ -126,8 +158,7 @@ public class FFResSettings {
 	}
 
 	public static boolean isWorldEnabled(World world){
-		if (allWorlds) return true;
-		return ENABLED_WORLDS.contains(world.getName());
+		return INSTANCE.settings.isWorldEnabled(world.getName());
 	}
 
 	public static void removeRestrictedItem(ItemStack itemStack){
