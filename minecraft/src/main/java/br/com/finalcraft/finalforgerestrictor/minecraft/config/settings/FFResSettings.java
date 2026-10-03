@@ -39,7 +39,8 @@ import java.util.stream.Collectors;
 @Setter
 public class FFResSettings {
 
-	private static FFResSettings INSTANCE;
+	//defaults until the first tick loads config.yml: the listener is registered one tick earlier
+	private static FFResSettings INSTANCE = new FFResSettings();
 
 	public static FFResSettings get() {
 		return INSTANCE;
