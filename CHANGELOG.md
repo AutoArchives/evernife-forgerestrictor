@@ -29,7 +29,7 @@ had set it to `false`, set the new key to `false`.
   `/fres addHand` get the core's answers - see CONTRACT-CHANGES.md.
 - **`config.yml` is rewritten on every start and `/fres reload`**: the `Settings` block is read as one
   settings bean, even when nothing is missing; as before, an edited comment above one of its four keys
-  goes back to the plugin's own text. Keys and values read the same; the `DebugMode` block is seeded
+  or above a `RestrictedItems` list goes back to the plugin's own text. Keys and values read the same; the `DebugMode` block is seeded
   on every start, and an unreadable file is kept as `config.yml.bak` - see CONTRACT-CHANGES.md.
 - **`/fres list` pages and the `/fres reload` answer come from EverNifeCore 3.x**: a rule above
   the header, a "Nothing to show here..." line for an empty list, the page bar in the reader's language,

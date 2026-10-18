@@ -1,6 +1,27 @@
 # FinalForgeRestrictor - contract changes, 2.1.0 -> 3.0.1
 
-Status: pending review (the owner replaces it with "approved <date>"). Anything not listed is unchanged.
+## For server owners
+
+- Grant `finalforgerestrictor.bypass` to whoever had `finalforgerestrictor.bypasss`; the old node no
+  longer bypasses anything.
+- Delete `plugins/FinalForgeRestrictor/localization/lang_XX.yml` and let the plugin write it again.
+- If you had set `ProtectionIntegration.IridiumSkyBlock` or `ProtectionIntegration.SuperiorSkyBlock` to
+  `false` in `config.yml`, set `ProtectionIntegration.IridiumSkyblock` or
+  `ProtectionIntegration.SuperiorSkyblock2` to `false` instead. Those two protection plugins now get a
+  handler; before, they were never found.
+- `config.yml` is saved again on every start and `/fres reload`. A comment you edited above a
+  `Settings` key or a `RestrictedItems` list goes back to the plugin's text; your keys and values stay.
+- `/fres addHand` takes `--exact` (`-exact` still works) and refuses any other `--word` there. The range
+  after `-exact` is no longer lost.
+- `/fres list` shows every entry, not only the first 50, with the page bar in the reader's language.
+- `/fres reload` answers the console too, without a sound.
+- Disabling the plugin while the server runs removes `/fres` and logs one warning per command label and alias.
+- To remove or replace the plugin, restart the server: the `fres-ignore` WorldGuard flag cannot be
+  unregistered.
+
+## Technical details
+
+Anything not listed is unchanged.
 
 "Before" cites the 2.1.0 source (`finalforgerestrictor/src/main/java/br/com/finalcraft/finalforgerestrictor/`,
 shortened to `2.x/`) or the EverNifeCore 2.0.4.4 command engine it ran on.
@@ -23,7 +44,7 @@ shortened to `2.x/`) or the EverNifeCore 2.0.4.4 command engine it ran on.
 | Config key | `ProtectionIntegration.IridiumSkyBlock`, `ProtectionIntegration.SuperiorSkyBlock` (`2.x/protectionhandler/ProtectionPlugins.java:39-40,52`; written only when the lookup above found the plugin) | `ProtectionIntegration.IridiumSkyblock`, `ProtectionIntegration.SuperiorSkyblock2`, default `true`; an old key stays in the file and is not read | the key is the looked-up plugin name |
 | Confiscation | the restore was scheduled on the plugin itself (`Bukkit.getScheduler().runTaskLater(FinalForgeRestrictor.instance, ...)`, `2.x/confiscation/ConfiscationManager.java:42`): disabling the plugin inside the window cancelled it, so the player never got the items back and nothing was logged; an exception in it reached Bukkit's scheduler as a failed task owned by FinalForgeRestrictor | scheduled on EverNifeCore (`FCScheduler.getMinecraftScheduler().scheduleSyncInTicks`), so it still runs after the plugin shut down: an online player gets the inventory back, and for an offline one the "Couldn't restore <player>'s confiscated inventory, content: ..." warning goes to the EverNifeCore log (to the plugin's log while it runs); an exception in it prints only its stack trace | 3.x scheduler; the plugin's `get()` is `null` after shutdown |
 | Config write | `/fres addHand` wrote every restricted item of every list into the list that grew (`2.x/config/settings/FFResSettings.java:156-162`) | writes only that list | bug; lists already mixed by it stay mixed until edited |
-| Config write | `config.yml` was saved on enable and reload only when a key was missing or the comment above a key differed from the plugin's text (2.0.4.4 `Config.getOrSetDefaultValue` put that comment back, `Config.java:791-797`; `saveIfNewDefaults`, `2.x/config/settings/FFResSettings.java:99`), so a file whose keys and comments already matched was left as it was | the `Settings` block is read as one settings bean, and that rewrites the whole `config.yml` on every enable and `/fres reload`, even when nothing is missing; a comment edited above a `Settings` key still goes back to the plugin's text. Keys, values and the `RestrictedItems`/`ProtectionIntegration` blocks read the same | EverNifeCore 3.x settings binding |
+| Config write | `config.yml` was saved on enable and reload only when a key was missing or the comment above a key differed from the plugin's text (2.0.4.4 `Config.getOrSetDefaultValue` put that comment back, `Config.java:791-797`; `saveIfNewDefaults`, `2.x/config/settings/FFResSettings.java:99`), so a file whose keys and comments already matched was left as it was | the `Settings` block is read as one settings bean, and that rewrites the whole `config.yml` on every enable and `/fres reload`, even when nothing is missing; a comment edited above a `Settings` key or a `RestrictedItems.<list>` key still goes back to the plugin's text (each list's comment is put back on every load, as 2.x did). Keys, values and the `RestrictedItems`/`ProtectionIntegration` blocks read the same | EverNifeCore 3.x settings binding |
 | Config | the `DebugMode` block was written the first time the plugin asked whether a debug line should print (2.0.4.4 `ECPluginData.java:88-107`) | `DebugMode.enabled: false` is seeded on every enable, before the plugin's own hooks (`IECPluginBootstrap.java:182`) | EverNifeCore 3.x bootstrap |
 | Config | an unreadable `config.yml` was logged as "Failed to load YML file at [...]" and copied to `config.yml.corrupted` (2.0.4.4 `Config.java:56-75`) | copied to `config.yml.bak` and read as empty, without a log line, then rewritten with the defaults (EveryConfig `Config.java:1623`) | EverNifeCore 3.x config library |
 | Message placeholder | `%item_name%` in `CMDForgeRestrict.THIS_ITEM_IS_ALREADY_RESTRICTED` (`2.x/command/CMDForgeRestrict.java:33-34`) | `${item_name}` | EverNifeCore 3.x placeholder syntax |
