@@ -7,7 +7,7 @@ All notable changes to this project are documented here. The format follows
 ## [3.0.1] - 2026-09-24
 
 Rebuilt on EverNifeCore 3.x: the platform-neutral pieces live in a `common` module and the Bukkit
-plugin is the `minecraft` module. Contract changes are listed in [CONTRACT-CHANGES.md](CONTRACT-CHANGES.md).
+plugin is the `minecraft` module.
 
 **Requires a server restart** to remove or replace the plugin: the `fres-ignore` WorldGuard flag it
 registers cannot be unregistered. `/fres reload` only reloads the config and stays safe.
@@ -23,20 +23,20 @@ had set it to `false`, set the new key to `false`.
 ### Changed
 
 - **The bypass permission is `finalforgerestrictor.bypass`**, and the `/fres addHand` flag is declared
-  as `--exact` (`-exact` keeps working) - see CONTRACT-CHANGES.md.
+  as `--exact` (`-exact` keeps working).
 - **Commands follow the EverNifeCore 3.x command engine**: an unknown `--x` flag on `/fres addHand` or
   before a subcommand, an out-of-range number, an unknown subcommand and the console running
-  `/fres addHand` get the core's answers - see CONTRACT-CHANGES.md.
+  `/fres addHand` get the core's answers.
 - **`config.yml` is rewritten on every start and `/fres reload`**: the `Settings` block is read as one
   settings bean, even when nothing is missing; as before, an edited comment above one of its four keys
   or above a `RestrictedItems` list goes back to the plugin's own text. Keys and values read the same; the `DebugMode` block is seeded
-  on every start, and an unreadable file is kept as `config.yml.bak` - see CONTRACT-CHANGES.md.
+  on every start, and an unreadable file is kept as `config.yml.bak`.
 - **`/fres list` pages and the `/fres reload` answer come from EverNifeCore 3.x**: a rule above
   the header, a "Nothing to show here..." line for an empty list, the page bar in the reader's language,
-  and the reload message sent to the console too - see CONTRACT-CHANGES.md.
+  and the reload message sent to the console too.
 - **Every class moved under `common` or `minecraft`**, the main class is
-  `FinalForgeRestrictorBukkitPlugin`, and a `ProtectionHandler` no longer takes a logger - see
-  CONTRACT-CHANGES.md for the full list, `FResAPI` included.
+  `FinalForgeRestrictorBukkitPlugin`, and a `ProtectionHandler` no longer takes a logger; `FResAPI` is
+  `minecraft.api.FResAPI`.
 - **The messages use `${name}` placeholders.**
 
 ### Fixed
