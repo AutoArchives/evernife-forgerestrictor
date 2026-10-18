@@ -12,6 +12,7 @@ dependencies {
     // The shared EverNifeCore API, compiled against the RELOCATED view. Provided at runtime by the
     // EverNifeCore plugin/core.
     compileOnly 'br.com.finalcraft:evernifecore-common-relocated:3.0.1'
+    compileOnly 'br.com.finalcraft:evernifecore-api-contracts:3.0.1'
 }
 
 // What this module compiles against, for the javadoc of a sibling that publishes these sources.
