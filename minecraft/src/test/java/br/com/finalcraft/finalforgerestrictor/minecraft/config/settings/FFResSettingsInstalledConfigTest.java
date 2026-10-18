@@ -3,10 +3,13 @@ package br.com.finalcraft.finalforgerestrictor.minecraft.config.settings;
 import br.com.finalcraft.evernifecore.config.ConfigFactory;
 import br.com.finalcraft.evernifecore.testing.junit.ECoreTest;
 import br.com.finalcraft.everyconfig.config.Config;
+import br.com.finalcraft.finalforgerestrictor.common.restricteditem.RestrictionType;
+import br.com.finalcraft.finalforgerestrictor.minecraft.config.ConfigManager;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -58,6 +61,21 @@ class FFResSettingsInstalledConfigTest {
         String written = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
         assertFalse(written.contains("enabledWorlds"), written); //derived, never written back
         assertFalse(written.contains("allWorlds"), written);
+    }
+
+    @Test
+    void anEditedListCommentGoesBackToTheCodesText(@TempDir Path tempDir) throws Exception {
+        Path file = tempDir.resolve("config.yml");
+        Files.write(file, "RestrictedItems:\n  # edited by hand\n  Ranged: []\n".getBytes(StandardCharsets.UTF_8));
+        Config config = ConfigFactory.open(file);
+        Field mainConfig = ConfigManager.class.getDeclaredField("mainConfig");
+        mainConfig.setAccessible(true);
+        mainConfig.set(null, config);
+
+        FFResSettings.loadRestrictedItems(RestrictionType.RANGED, "Items that cause damage from a long range!");
+        config.saveIfDirty();
+
+        assertEquals("Items that cause damage from a long range!", ConfigFactory.open(file).getComment("RestrictedItems.Ranged"));
     }
 
     @Test

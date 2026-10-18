@@ -127,12 +127,18 @@ public class FFResSettings {
 		}
 
 		ConfigManager.getMainConfig().saveIfNewSeededDefaults();
+		ConfigManager.getMainConfig().saveIfDirty();
 	}
 
-	private static void loadRestrictedItems(RestrictionType type, String comment){
+	static void loadRestrictedItems(RestrictionType type, String comment){
 		int line = 0;
-		ConfigSection section = ConfigManager.getMainConfig().getConfigSection("RestrictedItems." + type.getKey());
-		for (String serializedItemWithRange : section.getOrSetValueIfAbsent("", new ArrayList<String>(), comment)) {
+		Config config = ConfigManager.getMainConfig();
+		ConfigSection section = config.getConfigSection("RestrictedItems." + type.getKey());
+		List<String> serializedItems = section.getOrSetValueIfAbsent("", new ArrayList<String>());
+		if (!comment.equals(config.getComment(section.getPath()))) {
+			config.setComment(section.getPath(), comment); //the code's text wins over an edited one
+		}
+		for (String serializedItemWithRange : serializedItems) {
 			line++;
 			try {
 				RestrictedItem newRestrictedItem = RestrictedItem.deserialize(serializedItemWithRange, type);
