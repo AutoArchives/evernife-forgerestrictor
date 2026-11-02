@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- Nothing for a server owner; the plugin compiles against the current EverNifeCore.
+
 ## [3.0.1] - 2026-09-24
 
 Rebuilt on EverNifeCore 3.x: the platform-neutral pieces live in a `common` module and the Bukkit
