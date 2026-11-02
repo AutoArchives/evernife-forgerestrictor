@@ -11,8 +11,9 @@ import br.com.finalcraft.evernifecore.locale.LocaleMessage;
 import br.com.finalcraft.evernifecore.locale.LocaleType;
 import br.com.finalcraft.evernifecore.minecraft.util.FCItemUtils;
 import br.com.finalcraft.evernifecore.minecraft.util.McTextMetrics;
-import br.com.finalcraft.evernifecore.pageviewer.CachePolicy;
 import br.com.finalcraft.evernifecore.pageviewer.PageViewer;
+import br.com.finalcraft.evernifecore.ranking.CachePolicy;
+import br.com.finalcraft.evernifecore.ranking.RankedList;
 import br.com.finalcraft.evernifecore.util.FCCommandUtil;
 import br.com.finalcraft.evernifecore.util.FCTextUtil;
 import br.com.finalcraft.finalforgerestrictor.common.PermissionNodes;
@@ -102,24 +103,27 @@ public class CMDForgeRestrict {
                 .filter(restrictedItem -> restrictedItem.getType() == restrictionType)
                 .collect(Collectors.toList());
 
-        PageViewer.of(RestrictedItem.class)
+        RankedList<RestrictedItem> rankedList = RankedList.anonymous(RestrictedItem.class)
                 .source(() -> restrictedItems)
                 .unlimitedEntries()
+                .cache(CachePolicy.none())
                 //no orderBy: the list keeps the order the config file gives it. ${value} would then
                 //answer with the entry itself, so the serialized form is declared explicitly.
-                .addRowPlaceholder("value", RestrictedItem::serialize)
+                .addValue("value", RestrictedItem::serialize)
+                .addValue("item_localized_name", restrictedItem -> FCItemUtils.getLocalizedName(restrictedItem.getItemStack()))
+                .addValue("remove_item_command", restrictedItem -> FCCommandUtil.dynamicCommand(() -> {
+                    FFResSettings.removeRestrictedItem(restrictedItem.getItemStack());
+                    list(sender, restrictionType, page);//List this page again, recalculating supplier!
+                }))
+                .build();
+
+        PageViewer.of(rankedList)
                 .setFormatHeader(FCTextUtil.alignCenter(McTextMetrics.INSTANCE, " §a§l[§c§lFinal.§bForgeRestrictor§a§l]§r ", "§e§m-§r") + "\n")
                 .setFormatLine(
                         FancyText.of("§7#  ${number}:  ")
                                 .append("§c[Remove]").setHover("§cClick Here to Remove this Restricted Item!").setClickCommand("${remove_item_command}")
                                 .append("§a ${value}").setHover("${item_localized_name}")
                 )
-                .addRowPlaceholder("item_localized_name", restrictedItem -> FCItemUtils.getLocalizedName(restrictedItem.getItemStack()))
-                .addRowPlaceholder("remove_item_command", restrictedItem -> FCCommandUtil.dynamicCommand(() -> {
-                    FFResSettings.removeRestrictedItem(restrictedItem.getItemStack());
-                    list(sender, restrictionType, page);//List this page again, recalculating supplier!
-                }))
-                .cache(CachePolicy.none())
                 .build()
                 .send(page, sender);
     }
