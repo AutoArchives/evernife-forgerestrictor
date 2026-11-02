@@ -1,7 +1,7 @@
 package br.com.finalcraft.finalforgerestrictor.minecraft.confiscation;
 
 import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
-import br.com.finalcraft.evernifecore.scheduler.FCScheduler;
+import br.com.finalcraft.evernifecore.time.ECScheduler;
 import br.com.finalcraft.finalforgerestrictor.minecraft.config.settings.FFResSettings;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -38,7 +38,7 @@ public class ConfiscationManager {
         confiscated.put(player.getUniqueId(), new ConfiscatedInventory(player));
 
         //sync and in ticks: it puts a PlayerInventory back
-        FCScheduler.getMinecraftScheduler().scheduleSyncInTicks(() -> {
+        ECScheduler.getMinecraftScheduler().scheduleSyncInTicks(() -> {
             restoreInventoryIfNeeded(player);
         }, ticks);
     }
