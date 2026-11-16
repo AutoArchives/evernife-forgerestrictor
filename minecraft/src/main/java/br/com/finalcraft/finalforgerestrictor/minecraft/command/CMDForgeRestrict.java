@@ -69,7 +69,7 @@ public class CMDForgeRestrict {
             Integer finalRange = range;
             RestrictedItem finalRestrictedItem = restrictedItem;
             IF_YOU_WANNA_OVERRIDE_CLICK_HERE
-                    .setClickCommand(FCCommandUtil.dynamicCommand(() -> {
+                    .setClickCommand(FCCommandUtil.dynamicCommand(FinalForgeRestrictorBukkitPlugin.get().getPluginData(), () -> {
                         FFResSettings.removeRestrictedItem(finalRestrictedItem.getItemStack());
                         addHand(player, heldItem, restrictionType, finalRange, exact);
                     }))
@@ -111,7 +111,7 @@ public class CMDForgeRestrict {
                 //answer with the entry itself, so the serialized form is declared explicitly.
                 .addValue("value", RestrictedItem::serialize)
                 .addValue("item_localized_name", restrictedItem -> FCItemUtils.getLocalizedName(restrictedItem.getItemStack()))
-                .addValue("remove_item_command", restrictedItem -> FCCommandUtil.dynamicCommand(() -> {
+                .addValue("remove_item_command", restrictedItem -> FCCommandUtil.dynamicCommand(FinalForgeRestrictorBukkitPlugin.get().getPluginData(), () -> {
                     FFResSettings.removeRestrictedItem(restrictedItem.getItemStack());
                     list(sender, restrictionType, page);//List this page again, recalculating supplier!
                 }))
