@@ -7,7 +7,7 @@ related: [installation, restricted-items, commands]
 ---
 ## Comece aqui
 
-1. [Instale o plugin](wiki:installation) ao lado do seu plugin de proteção e do EverNifeCore 2.0.4.
+1. [Instale o plugin](wiki:installation) ao lado do seu plugin de proteção e do EverNifeCore 3.
 2. Olhe o console: cada plugin de proteção que ele achou tem uma linha `ProtectionHandler loaded`.
 3. Com um jogador sem permissão, use um item de mod dentro de um claim. Não pode funcionar.
 

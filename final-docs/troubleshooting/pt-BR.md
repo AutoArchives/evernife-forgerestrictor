@@ -2,12 +2,12 @@
 title: FinalForgeRestrictor - Solução de problemas
 nav: Solução de problemas
 summary: Ache o que está acontecendo, e como resolver.
-keywords: [erro, não funciona, não carrega, item não bloqueado, inventário some, não consegue bater em mob, bypass, mensagens em inglês, perguntas]
+keywords: [erro, não funciona, não carrega, item não bloqueado, inventário some, não consegue bater em mob, bypass, já está restrito, perguntas]
 related: [installation, config, restricted-items]
 ---
 ## O plugin não carrega
 
-Falta o EverNifeCore, ou ele é a versão 3. Esta versão precisa do [EverNifeCore 2.0.4](https://github.com/EverNife/EverNifeCore/releases/tag/v2.0.4.4).
+Falta o EverNifeCore, ou ele é a versão 2. Esta versão precisa do [EverNifeCore 3](https://github.com/EverNife/EverNifeCore/releases/tag/v3.0.1-alpha.72).
 
 ## Nada é bloqueado
 
@@ -34,16 +34,12 @@ Acontece nos mundos em que o GriefPrevention está com as regras de PvP desligad
 
 ## A permissão de bypass não funciona
 
-Nesta versão ela se escreve com três `s`: `finalforgerestrictor.bypasss`{copy}.
-
-## Os itens restritos mudaram de lista depois de um reinício
-
-O `/fres addHand` misturou as listas no arquivo. Veja [como arrumar](wiki:restricted-items#confira-as-listas-depois-do-comando).
+Ela se escreve com dois `s`: `finalforgerestrictor.bypass`{copy}. A versão 2.0.8 usava três, e essa não funciona mais.
 
 ## Um item removido voltou
 
 O `[Remove]` do `/fres list` não muda o arquivo. Apague a linha no `config.yml` e rode `/fres reload`{copy}.
 
-## Algumas mensagens estão no idioma errado
+## O console avisa que um item já está restrito
 
-Nesta versão, algumas mensagens sobre claims e regiões estão com o inglês e o português trocados. Escreva-as no [seu próprio arquivo](wiki:config#idioma-e-mensagens).
+O mesmo item está em duas listas. Só a primeira vale, nesta ordem: `Whitelist`, `Ranged`, `AoE`. Deixe-o em [uma lista](wiki:restricted-items#as-tres-listas) e rode `/fres reload`{copy}.

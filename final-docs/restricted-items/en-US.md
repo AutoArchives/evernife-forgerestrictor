@@ -36,12 +36,6 @@ Hold the item and put it on the list with the command:
 
 The answer shows the name, ready for the file: `(+) [AoE]: 10 | SOMEMOD_HAMMER`.
 
-## Check the lists after the command
-
-`/fres addHand` writes the items of **all** the lists in the list you chose. If nobody fixes the file, an item of `AoE` can become allowed everywhere after a restart.
-
-Open `config.yml`, leave each item only in its own list, and run `/fres reload`{copy}. If you use a single list, there is nothing to fix.
-
 ## Items that hit an area
 
 Hammers that break around, horns, and anything that acts in a circle go on `AoE`. The player needs permission in the whole area around, and not only in the clicked block. When a claim is too close, the item does not work.

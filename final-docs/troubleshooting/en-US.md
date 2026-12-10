@@ -2,12 +2,12 @@
 title: FinalForgeRestrictor - Troubleshooting
 nav: Troubleshooting
 summary: Find what you see happening, and how to fix it.
-keywords: [error, not working, does not load, item not blocked, inventory disappears, cannot hit mobs, bypass, portuguese messages, faq]
+keywords: [error, not working, does not load, item not blocked, inventory disappears, cannot hit mobs, bypass, already restricted, faq]
 related: [installation, config, restricted-items]
 ---
 ## The plugin does not load
 
-EverNifeCore is missing, or it is version 3. This version needs [EverNifeCore 2.0.4](https://github.com/EverNife/EverNifeCore/releases/tag/v2.0.4.4).
+EverNifeCore is missing, or it is version 2. This version needs [EverNifeCore 3](https://github.com/EverNife/EverNifeCore/releases/tag/v3.0.1-alpha.72).
 
 ## Nothing is blocked
 
@@ -34,16 +34,12 @@ It happens in the worlds where GriefPrevention has PvP rules turned off. Set `Gr
 
 ## The bypass permission does not work
 
-In this version it is written with three `s`: `finalforgerestrictor.bypasss`{copy}.
-
-## Restricted items changed list after a restart
-
-`/fres addHand` mixed the lists in the file. See [how to fix them](wiki:restricted-items#check-the-lists-after-the-command).
+It is written with two `s`: `finalforgerestrictor.bypass`{copy}. Version 2.0.8 used three, and that one no longer works.
 
 ## A removed item came back
 
 `[Remove]` in `/fres list` does not change the file. Delete the line in `config.yml` and run `/fres reload`{copy}.
 
-## Some messages are in the wrong language
+## The console warns that an item is already restricted
 
-In this version, some messages about claims and regions have English and Portuguese swapped. Write them in [your own file](wiki:config#language-and-messages).
+The same item is on two lists. Only the first one counts, in this order: `Whitelist`, `Ranged`, `AoE`. Leave it on [one list](wiki:restricted-items#the-three-lists) and run `/fres reload`{copy}.

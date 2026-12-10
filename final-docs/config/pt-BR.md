@@ -59,7 +59,7 @@ ProtectionIntegration:
   GriefPrevention: false
 ```
 
-Os nomes são `WorldGuard`, `GriefPrevention`, `GriefPreventionPlus`, `PlotSquared`, `Factions`, `IridiumSkyBlock` e `SuperiorSkyBlock`.
+Os nomes são `WorldGuard`, `GriefPrevention`, `GriefPreventionPlus`, `PlotSquared`, `Factions`, `IridiumSkyblock` e `SuperiorSkyblock2`.
 
 ## Ver por que algo é bloqueado
 
@@ -75,18 +75,30 @@ DebugMode:
 
 | Opção | Padrão | O que mostra |
 |---|---|---|
-| `enabled` | `false` | Liga as duas de baixo |
+| `enabled` | `false` | Liga as linhas de baixo |
 | `ITEM_REGISTRATION` | `true` | Cada item lido das listas |
 | `WORLD_GUARD` | `true` | Cada pergunta ao WorldGuard, com a região e a resposta |
+| `PLOT_SQUARED` | `true` | Cada pergunta ao PlotSquared, com o plot e a resposta |
+| `FACTIONS` | `true` | Cada pergunta ao FactionsUUID, com a facção e a resposta |
+
+Os outros plugins de proteção também têm uma linha, mas ainda não escrevem nada.
 
 ## Idioma e mensagens
 
-Mude as mensagens com um comando do EverNifeCore:
+Mude o plugin para português com um comando do EverNifeCore:
+
+```
+/eclocale set FinalForgeRestrictor PT_BR
+```
+
+A permissão é `evernifecore.command.fclocale`{copy}. `EN_US` volta para o inglês.
+
+Para escrever as suas mensagens, escolha um nome novo:
 
 ```
 /eclocale set FinalForgeRestrictor MINE
 ```
 
-Isso cria `plugins/FinalForgeRestrictor/localization/lang_MINE.yml`. Edite esse arquivo e rode `/fres reload`{copy}. A permissão é `evernifecore.command.fclocale`{copy}.
+Isso cria `plugins/FinalForgeRestrictor/localization/lang_MINE.yml`, em inglês. Edite esse arquivo e rode `/fres reload`{copy}. Não edite `lang_EN_US.yml` nem `lang_PT_BR.yml`: o plugin os escreve de volta.
 
-Não edite `lang_EN_US.yml` nem `lang_PT_BR.yml`: o plugin os escreve de volta.
+As partes que mudam são escritas como `${item_name}`. Mantenha-as no seu texto.

@@ -36,12 +36,6 @@ Segure o item e ponha-o na lista com o comando:
 
 A resposta mostra o nome, pronto para o arquivo: `(+) [AoE]: 10 | SOMEMOD_HAMMER`.
 
-## Confira as listas depois do comando
-
-O `/fres addHand` escreve os itens de **todas** as listas na lista que você escolheu. Se ninguém arruma o arquivo, um item de `AoE` pode virar liberado em todo lugar depois de um reinício.
-
-Abra o `config.yml`, deixe cada item só na lista dele, e rode `/fres reload`{copy}. Se você usa uma lista só, não há o que arrumar.
-
 ## Itens que atingem uma área
 
 Martelos que quebram em volta, chifres, e tudo que age em círculo vão para `AoE`. O jogador precisa de permissão na área inteira em volta, e não só no bloco clicado. Quando um claim está perto demais, o item não funciona.
