@@ -38,14 +38,14 @@ public class ProtectionPlugins {
 		SuperiorSkyBlock 	= addProtectionHandler("SuperiorSkyblock2", () -> new SuperiorSkyBlockHandler(FFRDebugModule.SUPERIOR_SKY_BLOCK));
 		Factions 			= addProtectionHandler("Factions", () -> new FactionsHandler(FFRDebugModule.FACTIONS));
 
-		ConfigManager.getMainConfig().setComment("ProtectionIntegration", "List of plugins FinalForgeRestrictor will look up to enchance protection!");
+		ConfigManager.getMainConfig().setComment("ProtectionIntegration", "List of plugins FinalForgeRestrictor will look up to enhance protection!");
 		if (ConfigManager.getMainConfig().hasNewSeededDefaults()){
 			ConfigManager.getMainConfig().save();
 			ConfigManager.getMainConfig().clearNewSeededDefaults();
 		}
 
 		if (ALL_ENABLED_HANDLERS.size() == 0){
-			FinalForgeRestrictorBukkitPlugin.get().getLog().warning("There are no suported protection plugins installed/enabled! FinalForgeRestrictor will not be able to enchance protection!");
+			FinalForgeRestrictorBukkitPlugin.get().getLog().warning("There are no supported protection plugins installed/enabled! FinalForgeRestrictor will not be able to enhance protection!");
 		}
 	}
 

@@ -13,7 +13,7 @@ Falta o EverNifeCore, ou ele é a versão 2. Esta versão precisa do [EverNifeCo
 
 Procure a linha `ProtectionHandler loaded` no console, depois que o servidor liga.
 
-- "There are no suported protection plugins installed/enabled!": instale um dos [plugins de proteção](wiki:installation#plugins-de-protecao).
+- "There are no supported protection plugins installed/enabled!": instale um dos [plugins de proteção](wiki:installation#plugins-de-protecao).
 - A linha está lá: confira se o mundo está em [Mundos](wiki:config#mundos), e teste com um jogador que não é da equipe.
 
 ## Um item de mod ainda destrói claims

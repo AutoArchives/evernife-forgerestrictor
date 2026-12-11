@@ -131,8 +131,8 @@ public class CMDForgeRestrict {
     @FinalCMD.SubCMD(
             subcmd = {"reload"},
             locales = {
-                    @FCLocale(lang = LocaleType.PT_BR, text = "Recarrega o Plguin!"),
-                    @FCLocale(lang = LocaleType.EN_US, text = "Reloads the Plguin!")
+                    @FCLocale(lang = LocaleType.PT_BR, text = "Recarrega o Plugin!"),
+                    @FCLocale(lang = LocaleType.EN_US, text = "Reloads the Plugin!")
             },
             permission = PermissionNodes.COMMAND_RELOAD
     )

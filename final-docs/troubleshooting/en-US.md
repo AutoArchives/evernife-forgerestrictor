@@ -13,7 +13,7 @@ EverNifeCore is missing, or it is version 2. This version needs [EverNifeCore 3]
 
 Look for the line `ProtectionHandler loaded` in the console, after the server starts.
 
-- "There are no suported protection plugins installed/enabled!": install one of the [protection plugins](wiki:installation#protection-plugins).
+- "There are no supported protection plugins installed/enabled!": install one of the [protection plugins](wiki:installation#protection-plugins).
 - The line is there: check that the world is in [Worlds](wiki:config#worlds), and test with a player who is not staff.
 
 ## One mod item still breaks claims
