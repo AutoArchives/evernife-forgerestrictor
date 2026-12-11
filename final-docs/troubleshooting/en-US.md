@@ -36,10 +36,6 @@ It happens in the worlds where GriefPrevention has PvP rules turned off. Set `Gr
 
 It is written with two `s`: `finalforgerestrictor.bypass`{copy}. Version 2.0.8 used three, and that one no longer works.
 
-## A removed item came back
-
-`[Remove]` in `/fres list` does not change the file. Delete the line in `config.yml` and run `/fres reload`{copy}.
-
 ## The console warns that an item is already restricted
 
 The same item is on two lists. Only the first one counts, in this order: `Whitelist`, `Ranged`, `AoE`. Leave it on [one list](wiki:restricted-items#the-three-lists) and run `/fres reload`{copy}.

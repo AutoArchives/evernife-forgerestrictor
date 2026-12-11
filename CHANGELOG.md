@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows
 
 - Nothing for a server owner; the plugin compiles against the current EverNifeCore.
 
+### Fixed
+
+- **`[Remove]` in `/fres list` takes the item out of `config.yml`**; before, it came back on the next reload.
+
 ## [3.0.1] - 2026-09-24
 
 Rebuilt on EverNifeCore 3.x: the platform-neutral pieces live in a `common` module and the Bukkit

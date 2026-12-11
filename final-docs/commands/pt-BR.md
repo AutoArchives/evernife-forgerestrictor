@@ -42,7 +42,7 @@ Mostra os itens de uma lista, uma página por vez.
 
 **Uso:** `/fres list <Whitelist|Ranged|Aoe> [Page]`
 
-Clique em `[Remove]` para tirar um. Isso só dura até o próximo reinício ou reload: apague também a linha no `config.yml`.
+Clique em `[Remove]` para tirar um. Ele sai também do `config.yml`.
 
 ## /fres reload
 

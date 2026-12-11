@@ -5,7 +5,11 @@ import br.com.finalcraft.evernifecore.testing.junit.ECoreTest;
 import br.com.finalcraft.everyconfig.config.Config;
 import br.com.finalcraft.finalforgerestrictor.common.restricteditem.RestrictionType;
 import br.com.finalcraft.finalforgerestrictor.minecraft.config.ConfigManager;
+import br.com.finalcraft.finalforgerestrictor.minecraft.config.restricteditem.RestrictedItem;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.CleanupMode;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.InputStream;
@@ -76,6 +80,29 @@ class FFResSettingsInstalledConfigTest {
         config.saveIfDirty();
 
         assertEquals("Items that cause damage from a long range!", ConfigFactory.open(file).getComment("RestrictedItems.Ranged"));
+    }
+
+    @Test
+    //the async save may still hold config.yml when JUnit cleans up on Windows
+    void removingAnItemTakesItOutOfItsListInTheConfig(@TempDir(cleanup = CleanupMode.NEVER) Path tempDir) throws Exception {
+        Path file = tempDir.resolve("config.yml");
+        Files.write(file, "RestrictedItems:\n  Ranged:\n  - 30 | BOW\n  - 30 | DIAMOND_PICKAXE\n  AoE:\n  - 10 | BOW:5\n".getBytes(StandardCharsets.UTF_8));
+        Config config = ConfigFactory.open(file);
+        Field mainConfig = ConfigManager.class.getDeclaredField("mainConfig");
+        mainConfig.setAccessible(true);
+        mainConfig.set(null, config);
+        FFResSettings.RESTRICTED_ITEMS.clear();
+        try {
+            FFResSettings.RESTRICTED_ITEMS.put(Material.BOW, new RestrictedItem(null, Material.BOW, null, 30, RestrictionType.RANGED));
+            FFResSettings.RESTRICTED_ITEMS.put(Material.DIAMOND_PICKAXE, new RestrictedItem(null, Material.DIAMOND_PICKAXE, null, 30, RestrictionType.RANGED));
+
+            FFResSettings.removeRestrictedItem(new ItemStack(Material.BOW));
+
+            assertEquals(Collections.singletonList("30 | DIAMOND_PICKAXE"), config.getStringList("RestrictedItems.Ranged"));
+            assertEquals(Collections.singletonList("10 | BOW:5"), config.getStringList("RestrictedItems.AoE"), "another list stays as it was");
+        } finally {
+            FFResSettings.RESTRICTED_ITEMS.clear();
+        }
     }
 
     @Test

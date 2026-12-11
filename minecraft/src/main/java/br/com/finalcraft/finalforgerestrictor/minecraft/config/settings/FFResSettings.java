@@ -169,8 +169,17 @@ public class FFResSettings {
 	}
 
 	public static void removeRestrictedItem(ItemStack itemStack){
-		RESTRICTED_ITEMS.get(itemStack.getType())
-				.removeIf(restrictedItem -> restrictedItem.match(itemStack));
+		Set<RestrictionType> changed = new HashSet<>();
+		RESTRICTED_ITEMS.get(itemStack.getType()).removeIf(restrictedItem -> {
+			boolean match = restrictedItem.match(itemStack);
+			if (match) changed.add(restrictedItem.getType());
+			return match;
+		});
+		if (changed.isEmpty()) return;
+
+		//without the write the item comes back from config.yml on the next reload
+		changed.forEach(FFResSettings::writeList);
+		ConfigManager.getMainConfig().saveAsync();
 	}
 
 	public static @Nullable RestrictedItem getRestrictedItem(ItemStack itemStack){
@@ -193,16 +202,21 @@ public class FFResSettings {
 
 	public static void addRestrictedItem(RestrictedItem restrictedItem){
 		RESTRICTED_ITEMS.put(restrictedItem.getMaterial(), restrictedItem);
+		writeList(restrictedItem.getType());
+		ConfigManager.getMainConfig().saveAsync();
+	}
 
-		//only this type's own list: writing every list into the one that just grew is what used to
-		//file items under the wrong restriction, and the boot after that dropped them as duplicates
-		ConfigManager.getMainConfig().setValue("RestrictedItems." + restrictedItem.getType().getKey(),
+	/**
+	 * Writes {@code type}'s list into config.yml from memory - only that type's own list: writing every list into the
+	 * one that changed is what used to file items under the wrong restriction, and the boot after that dropped them as
+	 * duplicates.
+	 */
+	static void writeList(RestrictionType type){
+		ConfigManager.getMainConfig().setValue("RestrictedItems." + type.getKey(),
 				RESTRICTED_ITEMS.values().stream()
-						.filter(item -> item.getType() == restrictedItem.getType())
+						.filter(item -> item.getType() == type)
 						.map(RestrictedItem::serialize)
 						.collect(Collectors.toList())
 		);
-
-		ConfigManager.getMainConfig().saveAsync();
 	}
 }
