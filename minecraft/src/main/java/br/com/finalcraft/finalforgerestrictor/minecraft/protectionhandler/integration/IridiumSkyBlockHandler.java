@@ -1,5 +1,6 @@
 package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration;
 
+import br.com.finalcraft.finalforgerestrictor.minecraft.logging.FFRDebugModule;
 import br.com.finalcraft.evernifecore.logger.debug.IDebugModule;
 import br.com.finalcraft.evernifecore.math.game.selection.CuboidSelection;
 import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
@@ -34,7 +35,9 @@ public class IridiumSkyBlockHandler extends ProtectionHandler {
 
 		User user = IridiumSkyblock.getInstance().getUserManager().getUser(player);
 
-		return IridiumSkyblock.getInstance().getTeamManager().getTeamPermission(island, user, PermissionType.BLOCK_BREAK);
+		boolean allowed = IridiumSkyblock.getInstance().getTeamManager().getTeamPermission(island, user, PermissionType.BLOCK_BREAK);
+		FFRDebugModule.IRIDIUM_SKY_BLOCK.debug(() -> String.format("Build for player %s on island %s at %s -> %s", player.getName(), island.getName(), location, allowed));
+		return allowed;
 	}
 
 	@Override

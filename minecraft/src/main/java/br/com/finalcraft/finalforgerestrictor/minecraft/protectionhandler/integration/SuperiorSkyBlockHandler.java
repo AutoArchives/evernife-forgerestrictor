@@ -1,5 +1,6 @@
 package br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.integration;
 
+import br.com.finalcraft.finalforgerestrictor.minecraft.logging.FFRDebugModule;
 import br.com.finalcraft.evernifecore.logger.debug.IDebugModule;
 import br.com.finalcraft.evernifecore.math.game.selection.CuboidSelection;
 import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
@@ -24,7 +25,9 @@ public class SuperiorSkyBlockHandler extends ProtectionHandler {
 
 	private boolean hasNoIslandOrHasPermission(Player player, Location location, IslandPrivilege privilege) {
 		Island island = SuperiorSkyblockAPI.getIslandAt(location);
-		return island == null || island.hasPermission(player, privilege);
+		boolean allowed = island == null || island.hasPermission(player, privilege);
+		FFRDebugModule.SUPERIOR_SKY_BLOCK.debug(() -> String.format("%s for player %s at %s, island %s -> %s", privilege.getName(), player.getName(), location, island == null ? "none" : island.getName(), allowed));
+		return allowed;
 	}
 
 	@Override
