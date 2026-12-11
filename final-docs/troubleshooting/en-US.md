@@ -2,7 +2,7 @@
 title: FinalForgeRestrictor - Troubleshooting
 nav: Troubleshooting
 summary: Find what you see happening, and how to fix it.
-keywords: [error, not working, does not load, item not blocked, inventory disappears, cannot hit mobs, bypass, already restricted, faq]
+keywords: [error, not working, does not load, item not blocked, inventory disappears, bypass, already restricted, faq]
 related: [installation, config, restricted-items]
 ---
 ## The plugin does not load
@@ -27,10 +27,6 @@ Put it on the [Whitelist](wiki:restricted-items#allow-an-item-or-a-block): the i
 ## The inventory of the player disappears and comes back
 
 This is how the plugin stops mods that ignore a cancelled click. It lasts 3 ticks. To never take it, set `confiscateTicks` to `0`, but some mod items may go through.
-
-## Players cannot hit mobs, with GriefPrevention
-
-It happens in the worlds where GriefPrevention has PvP rules turned off. Set `GriefPrevention: false` in [Protection plugins](wiki:config#protection-plugins). The mod items are then not checked in these claims.
 
 ## The bypass permission does not work
 

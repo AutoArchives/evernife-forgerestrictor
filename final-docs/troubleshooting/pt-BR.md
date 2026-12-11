@@ -2,7 +2,7 @@
 title: FinalForgeRestrictor - Solução de problemas
 nav: Solução de problemas
 summary: Ache o que está acontecendo, e como resolver.
-keywords: [erro, não funciona, não carrega, item não bloqueado, inventário some, não consegue bater em mob, bypass, já está restrito, perguntas]
+keywords: [erro, não funciona, não carrega, item não bloqueado, inventário some, bypass, já está restrito, perguntas]
 related: [installation, config, restricted-items]
 ---
 ## O plugin não carrega
@@ -27,10 +27,6 @@ Ponha-o na [Whitelist](wiki:restricted-items#liberar-um-item-ou-um-bloco): o ite
 ## O inventário do jogador some e volta
 
 É assim que o plugin para os mods que ignoram um clique cancelado. Dura 3 ticks. Para nunca tirar, ponha `confiscateTicks` em `0`, mas alguns itens de mod podem passar.
-
-## Os jogadores não conseguem bater em mobs, com o GriefPrevention
-
-Acontece nos mundos em que o GriefPrevention está com as regras de PvP desligadas. Ponha `GriefPrevention: false` em [Plugins de proteção](wiki:config#plugins-de-protecao). Os itens de mod deixam então de ser conferidos nesses claims.
 
 ## A permissão de bypass não funciona
 

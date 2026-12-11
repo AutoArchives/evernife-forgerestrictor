@@ -98,6 +98,14 @@ public abstract class ProtectionHandler {
 	public abstract boolean canAttack(Player damager, Entity damaged);
 
 	/**
+	 * Whether the world's PvP rule alone denies a hit: only a hit on a player, in a world where PvP is off. A hit on a
+	 * mob is never the world rule's to deny - the claim checks decide it.
+	 */
+	protected static boolean deniedByWorldPvp(boolean targetIsPlayer, boolean worldAllowsPvp) {
+		return targetIsPlayer && !worldAllowsPvp;
+	}
+
+	/**
 	 * Returns whether or not the player has the permission to hit the target
 	 * location with a projectile (e.g. arrow).
 	 * @param	player		the player to check for permission

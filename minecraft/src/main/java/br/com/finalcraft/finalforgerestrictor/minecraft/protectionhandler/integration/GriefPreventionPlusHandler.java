@@ -8,6 +8,7 @@ import br.com.finalcraft.evernifecore.minecraft.util.FCBukkitUtil;
 import br.com.finalcraft.finalforgerestrictor.minecraft.protectionhandler.ProtectionHandler;
 import net.kaikk.mc.gpp.Claim;
 import net.kaikk.mc.gpp.GriefPreventionPlus;
+import br.com.finalcraft.finalforgerestrictor.minecraft.logging.FFRDebugModule;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Animals;
@@ -45,6 +46,7 @@ public class GriefPreventionPlusHandler extends ProtectionHandler {
 			return true;
 		}
 
+		FFRDebugModule.GRIEF_PREVENTION_PLUS.debug(() -> String.format("Build denied for player %s at %s: %s", player.getName(), location, reason));
 		player.sendMessage(reason);
 		return false;
 	}
@@ -97,7 +99,7 @@ public class GriefPreventionPlusHandler extends ProtectionHandler {
 	@Override
 	public boolean canAttack(Player damager, Entity damaged) {
 		if (damaged instanceof Player) {
-			if (!GriefPreventionPlus.getInstance().config.pvp_enabledWorlds.contains(damaged.getWorld().getUID())) {
+			if (deniedByWorldPvp(true, GriefPreventionPlus.getInstance().config.pvp_enabledWorlds.contains(damaged.getWorld().getUID()))) {
 				return false;
 			}
 

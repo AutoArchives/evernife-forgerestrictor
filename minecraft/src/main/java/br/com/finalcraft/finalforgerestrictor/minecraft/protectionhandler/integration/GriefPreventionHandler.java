@@ -14,6 +14,7 @@ import me.ryanhamshire.GriefPrevention.EntityEventHandler;
 import me.ryanhamshire.GriefPrevention.GriefPrevention;
 import me.ryanhamshire.GriefPrevention.PlayerData;
 import me.ryanhamshire.GriefPrevention.util.BoundingBox;
+import br.com.finalcraft.finalforgerestrictor.minecraft.logging.FFRDebugModule;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -52,6 +53,7 @@ public class GriefPreventionHandler extends ProtectionHandler {
 			return true;
 		}
 
+		FFRDebugModule.GRIEF_PREVENTION.debug(() -> String.format("Build denied for player %s at %s: %s", player.getName(), location, reason));
 		player.sendMessage(reason);
 		return false;
 	}
@@ -110,7 +112,11 @@ public class GriefPreventionHandler extends ProtectionHandler {
 	@Override
 	public boolean canAttack(Player damager, Entity damaged) {
 
-		if (GriefPrevention.instance.pvpRulesApply(damaged.getWorld()) == false){
+		World world = damaged.getWorld();
+		//where GriefPrevention's PvP rules are off, the world's own PvP setting decides a hit on a player
+		boolean worldAllowsPvp = GriefPrevention.instance.pvpRulesApply(world) || world.getPVP();
+		if (deniedByWorldPvp(damaged instanceof Player, worldAllowsPvp)){
+			FFRDebugModule.GRIEF_PREVENTION.debug(() -> String.format("Attack by %s on %s denied: PvP is off in %s", damager.getName(), damaged.getName(), world.getName()));
 			return false;
 		}
 
