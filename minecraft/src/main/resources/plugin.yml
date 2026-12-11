@@ -5,3 +5,4 @@ author: [EverNife]
 depend: [EverNifeCore]
 softdepend: [GriefPreventionPlus, GriefPrevention, WorldGuard, PlotSquared, IridiumSkyblock, SuperiorSkyblock2, Factions]
 api-version: 1.13
+tested-minecraft-versions: ["1.7.10", "1.12.2", "1.16.5", "1.20.1"]
