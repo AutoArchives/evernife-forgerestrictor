@@ -10,6 +10,12 @@ All notable changes to this project are documented here. The format follows
 
 - Nothing for a server owner; the plugin compiles against the current EverNifeCore.
 
+### Fixed
+
+- **`[Remove]` in `/fres list` takes the item out of `config.yml`**; before, it came back on the next reload.
+- **With GriefPrevention, a world without its PvP rules no longer blocks every hit**: a mod item hitting a mob
+  goes to the claim checks, and a hit on a player follows the world's own PvP setting.
+
 ## [3.0.1] - 2026-09-24
 
 Rebuilt on EverNifeCore 3.x: the platform-neutral pieces live in a `common` module and the Bukkit
