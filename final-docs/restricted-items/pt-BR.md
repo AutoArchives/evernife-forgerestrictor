@@ -4,6 +4,7 @@ nav: Itens restritos
 summary: Três listas dizem quais itens atingem uma área, quais atingem de longe e quais são sempre liberados.
 keywords: [martelo, cajado, varinha, besta, aoe, ranged, whitelist, alcance, RestrictedItems, lista de itens, liberar item, bloquear item]
 related: [commands, config, troubleshooting]
+icon: pickaxe
 ---
 Um item de mod que não está em nenhuma lista já é conferido no bloco em que o jogador clica. Use as listas para os itens que alcançam além dele, e para o que você quer liberar.
 

@@ -4,6 +4,7 @@ nav: Home
 summary: Makes mod items respect the claims and regions of your protection plugin.
 keywords: [finalforgerestrictor, fres, mods, protection, grief, claim, start, what it does]
 related: [installation, restricted-items, commands]
+icon: home
 ---
 ## Start here
 

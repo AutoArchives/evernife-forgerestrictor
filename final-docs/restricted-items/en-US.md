@@ -4,6 +4,7 @@ nav: Restricted items
 summary: Three lists say which items hit an area, which hit from far away, and which are always allowed.
 keywords: [hammer, staff, wand, crossbow, aoe, ranged, whitelist, range, RestrictedItems, item list, allow item, block item]
 related: [commands, config, troubleshooting]
+icon: pickaxe
 ---
 A mod item that is on no list is already checked at the clicked block. Use the lists for the items that reach beyond it, and for what you want to allow.
 

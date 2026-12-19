@@ -4,6 +4,7 @@ nav: Commands and permissions
 summary: Every command, its permission and an example to copy.
 keywords: [command list, permission node, /fres, addhand, bypass, finalforgerestrictor.command, finalforgerestrictor.bypass]
 related: [restricted-items, config]
+icon: terminal
 ---
 The command is `/finalforgerestrictor`. Aliases: `/fres`, `/forgerestrict`, `/forgerestrictor`.
 

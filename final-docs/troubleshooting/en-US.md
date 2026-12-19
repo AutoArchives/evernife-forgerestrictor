@@ -4,6 +4,7 @@ nav: Troubleshooting
 summary: Find what you see happening, and how to fix it.
 keywords: [error, not working, does not load, item not blocked, inventory disappears, bypass, already restricted, faq]
 related: [installation, config, restricted-items]
+icon: help
 ---
 ## The plugin does not load
 

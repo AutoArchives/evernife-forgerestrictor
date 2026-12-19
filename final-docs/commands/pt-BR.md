@@ -4,6 +4,7 @@ nav: Comandos e permissões
 summary: Todos os comandos, a permissão de cada um e um exemplo para copiar.
 keywords: [lista de comandos, nó de permissão, /fres, addhand, bypass, ignorar, finalforgerestrictor.command, finalforgerestrictor.bypass]
 related: [restricted-items, config]
+icon: terminal
 ---
 O comando é `/finalforgerestrictor`. Atalhos: `/fres`, `/forgerestrict`, `/forgerestrictor`.
 

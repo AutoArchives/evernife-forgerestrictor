@@ -4,6 +4,7 @@ nav: Instalação
 summary: Coloque dois jars ao lado do seu plugin de proteção e reinicie.
 keywords: [instalar, baixar, requisitos, evernifecore, worldguard, griefprevention, plotsquared, factions, skyblock, mohist, arclight, crucible, catserver, dependência, atualizar, 2.0.8, versão do minecraft]
 related: [commands, config, troubleshooting]
+icon: download
 ---
 ## Instalar
 
@@ -52,6 +53,7 @@ A versão 3 precisa do EverNifeCore 3, então todos os plugins que usam o EverNi
 3. Apague a pasta `plugins/FinalForgeRestrictor/localization/`. Os arquivos antigos guardam as mensagens da 2.0.8.
 4. Coloque os dois jars novos em `plugins/` e ligue o servidor.
 
+### O que mudou na versão 3
 O seu `config.yml` e as listas dele ficam. Depois de atualizar:
 
 - A permissão para ignorar as regras agora é `finalforgerestrictor.bypass`{copy}, com dois `s`. Dê de novo a quem tinha a antiga.

@@ -4,6 +4,7 @@ nav: Início
 summary: Faz os itens de mod respeitarem os claims e as regiões do seu plugin de proteção.
 keywords: [finalforgerestrictor, fres, mods, proteção, grief, claim, começar, o que faz]
 related: [installation, restricted-items, commands]
+icon: home
 ---
 ## Comece aqui
 

@@ -4,6 +4,7 @@ nav: config.yml
 summary: Todas as opções com o padrão de cada uma, e como desligar o plugin numa região ou num mundo.
 keywords: [config.yml, opções, configuração, mundos, flag do worldguard, fres-ignore, confiscateTicks, ignoreFakePlayers, fake player, máquinas, debug, idioma, mensagens]
 related: [restricted-items, commands, troubleshooting]
+icon: gear
 ---
 O arquivo é `plugins/FinalForgeRestrictor/config.yml`. Depois de mudar, rode `/fres reload`{copy}. As listas de itens têm [página própria](wiki:restricted-items).
 
@@ -93,6 +94,7 @@ Mude o plugin para português com um comando do EverNifeCore:
 
 A permissão é `evernifecore.command.fclocale`{copy}. `EN_US` volta para o inglês.
 
+### Escrever as suas mensagens
 Para escrever as suas mensagens, escolha um nome novo:
 
 ```

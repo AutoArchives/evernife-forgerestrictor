@@ -4,6 +4,7 @@ nav: Solução de problemas
 summary: Ache o que está acontecendo, e como resolver.
 keywords: [erro, não funciona, não carrega, item não bloqueado, inventário some, bypass, já está restrito, perguntas]
 related: [installation, config, restricted-items]
+icon: help
 ---
 ## O plugin não carrega
 
