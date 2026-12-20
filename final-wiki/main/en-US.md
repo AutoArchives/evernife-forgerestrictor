@@ -19,4 +19,4 @@ A hammer that breaks 10 blocks around, or a staff that shoots 30 blocks away, go
 
 In WorldGuard, the `fres-ignore` flag turns the plugin off inside a region. It is useful in an arena.
 
-Every command, permission and setting is in the [documentation](wiki:home).
+Every command, permission and setting is in the [wiki](wiki:home).

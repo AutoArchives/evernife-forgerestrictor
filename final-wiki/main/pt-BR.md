@@ -19,4 +19,4 @@ Um martelo que quebra 10 blocos em volta, ou um cajado que atira a 30 blocos, va
 
 No WorldGuard, a flag `fres-ignore` desliga o plugin dentro de uma região. É útil numa arena.
 
-Todos os comandos, permissões e opções estão na [documentação](wiki:home).
+Todos os comandos, permissões e opções estão na [wiki](wiki:home).
